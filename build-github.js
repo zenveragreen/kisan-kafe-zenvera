@@ -8,7 +8,7 @@ const DATA=process.env.SITE_DATA; // the content folder of the repository, used 
 if(!DATA&&fs.existsSync(path.join(SRC,'store.db'))){const d=new DatabaseSync(path.join(SRC,'store.db'),{readOnly:true});d.prepare('VACUUM INTO ?').run(path.join(TMP,'store.db'));d.close()}
 process.env.DATA_DIR=TMP;process.env.SITE_URL=URL_;
 // Christmas and New Year decoration. The visitor's browser shows it by India date and it is gone after 5 January 2027.
-const FEST={x:['2026-12-20','2026-12-26','Merry Christmas and a Happy New Year from all of us at '+NAME],n:['2026-12-27','2027-01-05','Happy New Year 2027 from all of us at '+NAME]};
+const FEST={x:['2026-12-20','2026-12-26'],n:['2026-12-27','2027-01-05']};
 const festJs=`<script>{const d=new Date(Date.now()+198e5).toISOString().slice(0,10),f=${JSON.stringify(Object.entries(FEST).map(([k,[a,b]])=>[k,a,b]))}.find(f=>d>=f[1]&&d<=f[2]);if(f)document.documentElement.dataset.fest=f[0]}</script>`;
 const uri=(w,h,s)=>"url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'+s+'</svg>').replace(/'/g,'%27')+"')";
 // Six coloured bulbs on a wire. Three groups take turns: group -1 draws the wire and the bulbs that are off.
@@ -22,7 +22,7 @@ const burst=(x,y,c,d)=>`<g transform="translate(${x} ${y})"><g class="fw" style=
 const LIGHTS='<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>',SKY='<div class="snow" aria-hidden="true"><i></i><i></i></div><svg class="fire" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true">'+burst(572,96,'#ffd54a',0)+burst(1022,118,'#ff7a6b',-1.1)+burst(668,70,'#7fe3a1',-2.1)+'</svg>'+LIGHTS;
 const festCss=`
 /* Christmas and New Year */
-.fest,.star,.lights,.snow,.fire,.rl{display:none}[data-fest=x] .fest-x,[data-fest=n] .fest-n{display:block}.fest-x{background:#a51d1a}.fest-n{background:var(--green)}
+.star,.lights,.snow,.fire,.rl{display:none}
 [data-fest] .lights{display:block;position:absolute;z-index:2;inset:0 0 auto;height:66px;background:${lights(-1)} 0 0/300px 66px repeat-x;pointer-events:none}.lights i{position:absolute;inset:0;background:${lights(0)} 0 0/300px 66px repeat-x}.lights i:nth-child(2){background-image:${lights(1)}}.lights i:nth-child(3){background-image:${lights(2)}}
 [data-fest] .hero{padding-top:58px;background:linear-gradient(#0a1b33,#12384a 62%,#1f5b58)}[data-fest] .title{padding-top:78px}
 [data-fest] .hero :is(h1,h2){color:#ffd75f}[data-fest] .hero p{color:#f6f1e3}[data-fest] .hero .btn:not(.line){background:var(--honey);border-color:var(--honey);color:var(--ink)}[data-fest] .hero .btn:not(.line):hover{background:#ffd75f}[data-fest] .hero .btn.line{border-color:#fff}
@@ -63,7 +63,7 @@ function info(h){
   // The website's name: titles, search results, WhatsApp greeting and footer
   h=h.replace(/<title>[^<]*<\/title>|<meta property="og:title"[^>]*>/g,t=>t.replace(/Kisan Kafe(?! Zenvera)(?=\s*\||<|"|$)/g,NAME)).replace('og:site_name" content="Kisan Kafe"',`og:site_name" content="${NAME}"`).replace('"@type":"WebSite","name":"Kisan Kafe"',`"@type":"WebSite","name":"${NAME}"`).replace(/Hello%20Kisan%20Kafe(?!%20Z)/g,'Hello%20Kisan%20Kafe%20Zenvera').replace('More from Kisan Kafe<','More from '+NAME+'<');
   h=swap(h,'<p class="legal"><span>Copyright © 2026 Zenvera Green.','<p class="legal"><span><b>'+NAME+'</b></span><span>Copyright © 2026 Zenvera Green.',1);
-  h=swap(h,'</head>',festJs+'</head>',1);h=swap(h,/<header class="top">/,Object.entries(FEST).map(([k,f])=>`<p class="announce fest fest-${k}">${f[2]}</p>`).join('')+'<header class="top">',1);
+  h=swap(h,'</head>',festJs+'</head>',1);
   h=h.replace('<section class="hero">','<section class="hero">'+SKY).replace('<section class="band title">','<section class="band title">'+LIGHTS).replace('<div class="hutbig">','<div class="hutbig">'+roofLights+'<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffe27a" stroke="#c98a00" stroke-width="1.4" stroke-linejoin="round" d="m12 1.800 3 6.700 7.300.8-5.400 4.900 1.500 7.200L12 17.700l-6.400 3.700 1.500-7.200L1.700 9.300 9 8.500z"/></svg>');
   return h.replace('<button class="btn">Send message</button>',`<button class="btn" data-wa="${esc(s.wa)}">Send on WhatsApp</button>`)}
 if(fs.existsSync(OUT))fs.rmSync(OUT,{recursive:true});fs.mkdirSync(OUT);

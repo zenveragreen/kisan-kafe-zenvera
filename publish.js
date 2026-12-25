@@ -2,12 +2,13 @@
 // Works only on this computer, with the GitHub sign-in that Git already has here. Also: node publish.js
 // It keeps its own small Git folder in data/site.git, so the project's own Git files are not touched.
 const fs=require('fs'),path=require('path'),os=require('os'),{execFile}=require('child_process'),{kv,DIR}=require('./db');
-const REMOTE=process.env.PUBLISH_REMOTE||'https://zenveragreen-bot@github.com/zenveragreen-bot/kisan-kafe-zenvera.git',SITE=(process.env.PUBLISH_URL||'https://zenveragreen-bot.github.io/kisan-kafe-zenvera').replace(/\/$/,'')+'/',GD=path.join(DIR,'site.git');
+// zenveragreen-bot@ is the name the GitHub sign-in is saved under on this computer (the account's old username)
+const REMOTE=process.env.PUBLISH_REMOTE||'https://zenveragreen-bot@github.com/zenveragreen/kisan-kafe-zenvera.git',SITE=(process.env.PUBLISH_URL||'https://zenveragreen.github.io/kisan-kafe-zenvera').replace(/\/$/,'')+'/',GD=path.join(DIR,'site.git');
 const EVERY=+process.env.PUBLISH_EVERY||5000;
 let job={state:'idle'};
 class Say extends Error{}
 const run=(cmd,args,{env,ms=6e4}={})=>new Promise((ok,no)=>execFile(cmd,args,{cwd:__dirname,env:{...process.env,...env},timeout:ms,windowsHide:true,maxBuffer:1e7},(e,out,err)=>e?no(Object.assign(e,{err:String(err)})):ok(out.trim())));
-const git=(args,o={})=>run('git',['--git-dir',GD,'-c','core.autocrlf=false','-c','core.safecrlf=false','-c','user.name=Kisan Kafe','-c','user.email=zenveragreen-bot@users.noreply.github.com',...args],{...o,env:{GIT_TERMINAL_PROMPT:'0',...o.env}});
+const git=(args,o={})=>run('git',['--git-dir',GD,'-c','core.autocrlf=false','-c','core.safecrlf=false','-c','user.name=Kisan Kafe','-c','user.email=zenveragreen@users.noreply.github.com',...args],{...o,env:{GIT_TERMINAL_PROMPT:'0',...o.env}});
 const why=e=>{const t=e.err||'';
   if(e instanceof Say)return e.message;
   if(e.code==='ENOENT')return 'Git is not installed on this computer.';

@@ -2,7 +2,7 @@
 // GitHub Pages cannot run the shop or the admin panel and does not allow online shops, so cart, prices, checkout and orders are left out.
 // Texts, photos and products come from a copy of this computer's store. Your store itself is only read.
 const fs=require('fs'),path=require('path'),os=require('os'),{DatabaseSync}=require('node:sqlite');
-const URL_=process.env.SITE_URL||'https://zenveragreen-bot.github.io/kisan-kafe-zenvera',NAME='Kisan Kafe Zenvera',OUT=process.env.SITE_OUT||path.join(__dirname,'github-site'),PUB=path.join(__dirname,'public');
+const URL_=process.env.SITE_URL||'https://zenveragreen.github.io/kisan-kafe-zenvera',NAME='Kisan Kafe Zenvera',OUT=process.env.SITE_OUT||path.join(__dirname,'github-site'),PUB=path.join(__dirname,'public');
 const SRC=process.env.DATA_DIR||path.join(__dirname,'data'),TMP=fs.mkdtempSync(path.join(os.tmpdir(),'kk-'));
 if(fs.existsSync(path.join(SRC,'store.db'))){const d=new DatabaseSync(path.join(SRC,'store.db'),{readOnly:true});d.prepare('VACUUM INTO ?').run(path.join(TMP,'store.db'));d.close()}
 process.env.DATA_DIR=TMP;process.env.SITE_URL=URL_;

@@ -12,7 +12,7 @@ Everything you enter (products, orders, photos, settings) is in the `data` folde
 
 ## Information-only website on GitHub Pages
 
-`node build-github.js` makes a website without cart, prices, checkout or admin panel in the `github-site` folder, using the texts, photos and products of the store on this computer. It is published from the `gh-pages` branch at https://zenveragreen-bot.github.io/kisan-kafe-zenvera/. After changing something in the admin panel, open **Publish website** there and press the button (or run `node publish.js`). It builds the pages, sends them to the `gh-pages` branch with the GitHub sign-in Git has on this computer, and waits until they are live. The button is only there on the computer that runs the store.
+`node build-github.js` makes a website without cart, prices, checkout or admin panel in the `github-site` folder, using the texts, photos and products of the store on this computer. It is published from the `gh-pages` branch at https://zenveragreen.github.io/kisan-kafe-zenvera/. After changing something in the admin panel, open **Publish website** there and press the button (or run `node publish.js`). It builds the pages, sends them to the `gh-pages` branch with the GitHub sign-in Git has on this computer, and waits until they are live. The button is only there on the computer that runs the store.
 
 ## Putting it online
 

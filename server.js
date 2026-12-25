@@ -1,10 +1,10 @@
 // Kisan Kafe store. Start with: node server.js
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
-const {q,kv,tx,DEF,DIR,settings,products,saveProduct}=require('./db'),O=require('./orders'),W=require('./views'),RULES=require('./public/rules');
+const {q,kv,tx,DEF,DIR,settings,products,gallery,saveProduct}=require('./db'),O=require('./orders'),W=require('./views'),RULES=require('./public/rules');
 const P=globalThis.KK?null:module.require('./publish'); // only on this computer, not on Cloudflare
 const PORT=+process.env.PORT||4180,HOST=process.env.HOST||'127.0.0.1',PUB=path.join(__dirname,'public'),UP=path.join(DIR,'uploads'),{Bad}=O;
 if(process.argv.includes('--reset-password')){kv.del('pass');q('DELETE FROM sessions').run();console.log('Password removed. Start the store and open /admin on this computer to set a new one.');process.exit()}
-const MIME={'.css':'text/css','.js':'text/javascript','.html':'text/html; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+const MIME={'.css':'text/css','.js':'text/javascript','.html':'text/html; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.pdf':'application/pdf'};
 const CSP="default-src 'self';script-src 'self' https://checkout.razorpay.com;frame-src https://api.razorpay.com https://checkout.razorpay.com;connect-src 'self' https://*.razorpay.com;img-src 'self' data: blob: https://*.razorpay.com;style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;base-uri 'none';form-action 'self';frame-ancestors 'self'";
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const hits=new Map();function limit(k,max,ms){const n=Date.now(),a=(hits.get(k)||[]).filter(t=>n-t<ms);if(a.length>=max)throw Object.assign(new Bad('Too many attempts. Please wait a while and try again.'),{code:429});a.push(n);hits.set(k,a);if(hits.size>5000)hits.clear()}
@@ -40,7 +40,7 @@ const ADMIN={
  'GET /publish':(b,u,r)=>{if(!P||!isLocal(r))throw new Bad('Publishing works only on the computer that runs the store.');return P.status()},
  'POST /publish':(b,u,r)=>{if(!P||!isLocal(r))throw new Bad('Publishing works only on the computer that runs the store.');return P.start()},
  'GET /state':(b,u,r)=>{const s=settings(),d=dayStart(),one=(sql,...a)=>q(sql).get(...a);const live="status NOT IN('cancelled','unpaid')";
-   return {publish:P&&isLocal(r)?P.status():null,products:products(true),coupons:q('SELECT * FROM coupons ORDER BY code').all().map(c=>({...JSON.parse(c.data),code:c.code,used:c.used})),settings:{...s,rzpSecret:'',hasSecret:!!s.rzpSecret},cats:W.CAT,onlineReady:O.onlineReady(s),
+   return {publish:P&&isLocal(r)?P.status():null,products:products(true),gallery:gallery(),albums:RULES.ALBUMS,coupons:q('SELECT * FROM coupons ORDER BY code').all().map(c=>({...JSON.parse(c.data),code:c.code,used:c.used})),settings:{...s,rzpSecret:'',hasSecret:!!s.rzpSecret},cats:W.CAT,onlineReady:O.onlineReady(s),
     policy:{shipping:!!(kv.get('content',{})['policy.shipping']||'').trim(),refund:!!(kv.get('content',{})['policy.refund']||'').trim()},
     stats:{today:one(`SELECT COUNT(*) n,COALESCE(SUM(total),0) t FROM orders WHERE ${live} AND created>=?`,d),month:one(`SELECT COUNT(*) n,COALESCE(SUM(total),0) t FROM orders WHERE ${live} AND created>=?`,d-29*864e5),fresh:one("SELECT COUNT(*) n FROM orders WHERE status='new'").n,ship:one("SELECT COUNT(*) n FROM orders WHERE status IN('confirmed','packed')").n,msgs:one('SELECT COUNT(*) n FROM messages WHERE done=0').n}}},
  'GET /pulse':(b,u,r)=>(P&&isLocal(r)&&P.pull(),{fresh:q("SELECT COUNT(*) n FROM orders WHERE status='new'").get().n,msgs:q('SELECT COUNT(*) n FROM messages WHERE done=0').get().n,last:q("SELECT COALESCE(MAX(no),0) n FROM orders WHERE status<>'unpaid'").get().n}),
@@ -60,6 +60,7 @@ const ADMIN={
  'POST /coupon-delete':b=>{q('DELETE FROM coupons WHERE code=?').run(String(b.code));return {ok:1}},
  'POST /settings':b=>{const s=settings();for(const k in DEF){if(!(k in b))continue;const d=DEF[k];if(k==='rzpSecret'){if(b[k])s[k]=str(b[k],200,'Secret');continue}s[k]=typeof d==='boolean'?!!b[k]:typeof d==='number'?num(b[k],'Number')||0:str(b[k],400,'This field')}
    if(s.salePercent>90)throw new Bad('A sale cannot be more than 90%.');RULES.cleanCompany(s);if(s.online&&!(s.rzpKey&&s.rzpSecret))throw new Bad('To accept online payment, enter both the Razorpay Key ID and Secret.');kv.set('settings',s);return {ok:1}},
+ 'POST /gallery':b=>{kv.set('gallery',RULES.changeGallery(gallery(),b));return {ok:1}},
  'GET /content':()=>W.registry(),
  'POST /content':b=>{kv.set('content',RULES.setContent(kv.get('content',{}),b.set,W.registry()));return {ok:1}},
  'GET /messages':()=>q('SELECT * FROM messages ORDER BY done,id DESC LIMIT 300').all().map(m=>({...JSON.parse(m.data),id:m.id,created:m.created,done:m.done})),
@@ -67,7 +68,7 @@ const ADMIN={
  'POST /password':(b,u,r,res)=>{limit('p'+ipOf(r),8,9e5);if(!same(String(b.old||''),kv.get('pass')))throw new Bad('The current password is wrong.');if(String(b.password||'').length<8)throw new Bad('Use a password of at least 8 characters.');kv.set('pass',hash(String(b.password)));q('DELETE FROM sessions').run();login(r,res);return {ok:1}},
  'POST /logout':(b,u,r,res)=>{q('DELETE FROM sessions WHERE h=?').run(sha(cookie(r)));res.setHeader('Set-Cookie','kk=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');return {ok:1}}};
 
-const EDITS=new Set(['/product','/prices','/product-order','/product-delete','/settings','/content'].filter(k=>ADMIN['POST '+k]));
+const EDITS=new Set(['/product','/prices','/product-order','/product-delete','/settings','/content','/gallery'].filter(k=>ADMIN['POST '+k]));
 function file(res,p,cache){fs.readFile(p,(e,d)=>{if(e){res.writeHead(404,{'Content-Type':'text/html; charset=utf-8'});return res.end(W.render('notfound'))}res.writeHead(200,{'Content-Type':MIME[path.extname(p)]||'application/octet-stream','Cache-Control':cache||'no-cache'});res.end(d)})}
 async function handle(r,res){
   const u=new URL(r.url,'http://x'),p=u.pathname,site=new URL(W.SITE),bare=x=>String(x||'').toLowerCase().replace(/^www\./,''),key=r.method+' '+p,send=o=>{res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(o))};
@@ -78,7 +79,7 @@ async function handle(r,res){
     if(r.method==='POST'&&r.headers['x-kk']!=='1')throw new Bad('Bad request.');
     if(PUBLIC[key])return send(await PUBLIC[key](r,res));
     if(!authed(r))throw Object.assign(new Bad('Please log in again.'),{code:401});
-    if(key==='POST /api/admin/upload'){const d=await body(r,6e6),h=d.subarray(0,12),x=h[0]===0xff&&h[1]===0xd8?'jpg':h.subarray(0,4).toString('hex')==='89504e47'?'png':h.subarray(0,4).toString()==='RIFF'&&h.subarray(8,12).toString()==='WEBP'?'webp':'';if(!x)throw new Bad('Upload only JPG, PNG or WEBP photos.');const n=crypto.randomBytes(8).toString('hex')+'.'+x;fs.writeFileSync(path.join(UP,n),d);return send({path:'uploads/'+n})}
+    if(key==='POST /api/admin/upload'){const d=await body(r,16e6),h=d.subarray(0,12),x=h[0]===0xff&&h[1]===0xd8?'jpg':h.subarray(0,4).toString('hex')==='89504e47'?'png':h.subarray(0,4).toString()==='RIFF'&&h.subarray(8,12).toString()==='WEBP'?'webp':h.subarray(0,5).toString()==='%PDF-'?'pdf':'';if(!x)throw new Bad('Upload only JPG, PNG or WEBP photos, or a PDF brochure.');const n=crypto.randomBytes(8).toString('hex')+'.'+x;fs.writeFileSync(path.join(UP,n),d);return send({path:'uploads/'+n})}
     if(key==='GET /api/admin/orders.csv'){const H=['Order','Date','Status','Payment','Paid','Name','Mobile','Email','Address','City','State','PIN','Items','Subtotal','Discount','Coupon','Delivery','COD fee','Total','Courier','Tracking','Note'];const rows=q('SELECT * FROM orders ORDER BY no DESC').all().map(O.hydrate).map(o=>['KK'+o.no,new Date(o.created+198e5).toISOString().slice(0,16).replace('T',' '),o.status,o.method,o.paid?'yes':'no',o.name,o.phone,o.email,o.address,o.city,o.state,o.pin,o.lines.map(l=>`${l.n} ${l.s} x${l.q}`).join('; '),o.sub,o.discount,o.coupon,o.ship,o.codFee,o.total,o.courier,o.tracking,o.note]);
       res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="kisan-kafe-orders.csv"'});return res.end('\ufeff'+[H,...rows].map(a=>a.map(csv).join(',')).join('\r\n'))}
     const f=ADMIN[r.method+' '+p.slice(10)];if(!p.startsWith('/api/admin/')||!f)throw Object.assign(new Bad('Not found.'),{code:404});
@@ -89,8 +90,8 @@ async function handle(r,res){
   if(p==='/admin'||p==='/admin/'){res.setHeader('X-Robots-Tag','noindex');return file(res,path.join(PUB,'admin.html'))}
   if(p==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${W.SITE}sitemap.xml\n`)}
   if(p==='/sitemap.xml'){res.writeHead(200,{'Content-Type':'application/xml'});const c=kv.get('content',{});return res.end(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...W.STATIC.filter(x=>!['checkout','track'].includes(x)&&(!['shipping','refund'].includes(x)||c['policy.'+x])),...products().map(p=>p.id)].map(x=>`<url><loc>${W.SITE}${x==='index'?'':x+'.html'}</loc></url>`).join('')}</urlset>`)}
-  const m=/^\/(images|uploads)\/([\w-][\w.-]*)$/.exec(p);if(m)return file(res,path.join(m[1]==='images'?path.join(PUB,'images'):UP,m[2]),'public, max-age=86400');
-  if(/^\/(style|admin)\.css$|^\/(shop|slider|admin|rules)\.js$/.test(p))return file(res,path.join(PUB,p.slice(1)));
+  const m=/^\/(images|uploads|files)\/([\w-][\w.-]*)$/.exec(p);if(m)return file(res,path.join(m[1]==='uploads'?UP:path.join(PUB,m[1]),m[2]),'public, max-age=86400');
+  if(/^\/(style|admin)\.css$|^\/(shop|slider|gallery|admin|rules)\.js$/.test(p))return file(res,path.join(PUB,p.slice(1)));
   const n=p==='/'?'index':(/^\/([a-z0-9-]+)(\.html)?$/.exec(p)||[])[1];let html=null,code=200;
   if(n==='order'){const o=O.byNo(+u.searchParams.get('no')||0),t=u.searchParams.get('t')||'';if(o&&t.length===o.token.length&&crypto.timingSafeEqual(Buffer.from(t.padEnd(24).slice(0,24)),Buffer.from(o.token)))html=W.render('order',o);res.setHeader('Referrer-Policy','no-referrer')}
   else if(W.STATIC.includes(n))html=W.render(n,u);else{const x=products().find(x=>x.id===n);if(x)html=W.render('product',x)}

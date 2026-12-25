@@ -9,8 +9,9 @@ honey:['Buy Pure Honey Online | Mustard & Multiflora | Kisan Kafe','Buy pure hon
 about:['About Zenvera Green & Kisan Kafe | Honey Brand, Haryana','Zenvera Green is an agriculture-focused partnership firm in Haryana and the company behind the Kisan Kafe honey and amla brand.'],
 business:['Bulk Honey Supplier in Haryana | B2B | Zenvera Green','Bulk honey and natural products for wholesalers, retailers and food businesses, plus buyer connections for FPOs and SHGs. Zenvera Green, Haryana.'],
 marketplace:['Digital Marketplace for FPOs & SHGs | Zenvera Green','A proposed digital marketplace to connect farmers, FPOs, SHGs, rural businesses and buyers. Currently in planning.'],
+gallery:['Photo Gallery: Stalls, Honey & Gift Hampers | Kisan Kafe','Photos of Kisan Kafe honey, amla products and gift hampers, our stalls and events, and simple guides to each product, from Zenvera Green, Haryana.'],
 contact:['Contact Kisan Kafe | Honey Seller in Sonipat & Karnal','Contact Kisan Kafe and Zenvera Green in Sonipat and Karnal, Haryana, about honey orders, bulk honey rates, partnerships or help with an order.']};
-const PAGE_NAMES={index:'Home',products:'Shop',honey:'Honey page','amla-products':'Amla page','bee-products':'Bee products page','gift-hampers':'Gift hampers page',about:'About us',business:'B2B',marketplace:'Digital marketplace',contact:'Contact'};
+const PAGE_NAMES={index:'Home',products:'Shop',honey:'Honey page','amla-products':'Amla page','bee-products':'Bee products page','gift-hampers':'Gift hampers page',about:'About us',business:'B2B',marketplace:'Digital marketplace',gallery:'Gallery',contact:'Contact'};
 // id: [title, description, other names people search for]
 const PRODUCTS={
 'mustard-honey':['Mustard Honey (Sarson Honey) Online | Kisan Kafe','Buy mustard honey, also called sarson ka shahad, sourced directly from beekeeping farmers. Naturally turns creamy as it crystallises. Order from Kisan Kafe.','sarson honey, sarson ka shahad, mustard flower honey, rai honey, raw mustard honey'],

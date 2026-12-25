@@ -25,11 +25,12 @@ const POST={
  '/product-order':async b=>change('Product order',d=>d.products.sort((x,y)=>(b.ids.indexOf(x.id)+1||1e4)-(b.ids.indexOf(y.id)+1||1e4))),
  '/product-delete':async b=>change('Product deleted',d=>{d.products.splice(d.products.indexOf(find(d,b.id)),1)}),
  '/settings':async b=>change('Company details',d=>{for(const k of R.SHARED)if(k in b)d.settings[k]=R.str(b[k],400,'This field');R.cleanCompany(d.settings)}),
+ '/gallery':async b=>change('Gallery',d=>{d.gallery=R.changeGallery(d.gallery||info.gallery,b)}),
  '/content':async b=>change('Website text',d=>R.setContent(d.content,b.set,info.registry)),
- '/upload':async b=>{const u=new Uint8Array(await b.arrayBuffer()),n=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('')+(b.type==='image/webp'?'.webp':b.type==='image/jpeg'?'.jpg':'.png');
-   await gh('PUT','/contents/content/uploads/'+n,{message:'Photo [skip ci]',branch:'main',content:b64(u)});fresh['uploads/'+n]=URL.createObjectURL(b);return {path:'uploads/'+n}}};
+ '/upload':async b=>{const u=new Uint8Array(await b.arrayBuffer()),n=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('')+(b.type==='application/pdf'?'.pdf':b.type==='image/webp'?'.webp':b.type==='image/jpeg'?'.jpg':'.png');
+   await gh('PUT','/contents/content/uploads/'+n,{message:(b.type==='application/pdf'?'Brochure':'Photo')+' [skip ci]',branch:'main',content:b64(u)});fresh['uploads/'+n]=URL.createObjectURL(b);return {path:'uploads/'+n}}};
 const GET={
- '/state':async()=>{const {d}=await read();return {products:d.products,settings:{...info.settings,...d.settings},cats:info.cats,coupons:[],stats:{fresh:0,msgs:0},publish:null}},
+ '/state':async()=>{const {d}=await read();return {products:d.products,settings:{...info.settings,...d.settings},cats:info.cats,gallery:d.gallery||info.gallery,albums:R.ALBUMS,coupons:[],stats:{fresh:0,msgs:0},publish:null}},
  '/content':async()=>{const {d}=await read();return info.registry.map(r=>({...r,v:d.content[r.k]??r.d}))}};
 // Tells the panel when the last saved change is on the website: the built site carries the time of the change it was made from
 let timer;const show=t=>{const n=document.getElementById('livebar');if(n){n.textContent=t;n.hidden=!t}};

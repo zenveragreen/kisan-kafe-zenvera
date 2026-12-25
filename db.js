@@ -18,6 +18,7 @@ const DEF={phone1:'+91 74041 55900',phone2:'',wa:'917404155900',email:'zenveragr
 const settings=()=>({...DEF,...kv.get('settings',{})});
 const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10); // India date
 const products=all=>q(`SELECT * FROM products ${all?'':'WHERE active=1'} ORDER BY pos,id`).all().map(r=>({...JSON.parse(r.data),id:r.id,active:r.active}));
+const gallery=()=>kv.get('gallery')||require('./gallery');
 const saveProduct=(p,pos)=>{const {id,active,...d}=p;q('INSERT INTO products VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,active=excluded.active'+(pos===undefined?'':',pos=excluded.pos')).run(id,JSON.stringify(d),pos??(q('SELECT COALESCE(MAX(pos),0)+1 n FROM products').get().n),active?1:0)};
 if(!kv.get('seeded')){tx(()=>{require('./seed').forEach((p,i)=>saveProduct({...p,active:1},i));kv.set('seeded',true)})}
 // Gift hampers were added after the first catalogue: a store that already exists gets them once
@@ -30,4 +31,4 @@ function priceOf(p,v,s=settings()){
   if(s.saleOn&&s.salePercent>0&&(!s.saleCat||s.saleCat===p.c)&&(!s.saleUntil||today()<=s.saleUntil))now=Math.max(1,Math.round(now*(100-s.salePercent)/100));
   const was=Math.max(v.mrp||0,v.price);return {now,was:was>now?was:null};
 }
-module.exports={db,q,kv,tx,DEF,DIR,settings,products,saveProduct,priceOf,today};
+module.exports={db,q,kv,tx,DEF,DIR,settings,products,gallery,saveProduct,priceOf,today};

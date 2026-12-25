@@ -71,7 +71,7 @@ const pages=[],put=(n,h)=>fs.writeFileSync(path.join(OUT,n+'.html'),info(h));
 for(const n of W.STATIC){if(['checkout','track','refund','shipping'].includes(n))continue;put(n,W.render(n));pages.push(n)}
 for(const p of products()){put(p.id,W.render('product',p));pages.push(p.id)}
 put('404',W.render('notfound').replace('<head>',`<head><base href="${new URL(URL_).pathname.replace(/\/?$/,'/')}">`));
-fs.cpSync(path.join(PUB,'images'),path.join(OUT,'images'),{recursive:true});
+for(const d of ['images','files'])fs.cpSync(path.join(PUB,d),path.join(OUT,d),{recursive:true});
 if(fs.existsSync(UP)&&fs.readdirSync(UP).length){const all=fs.readdirSync(OUT).filter(f=>f.endsWith('.html')).map(f=>fs.readFileSync(path.join(OUT,f),'utf8')).join('');fs.mkdirSync(path.join(OUT,'uploads'));for(const f of fs.readdirSync(UP))if(all.includes('uploads/'+f))fs.copyFileSync(path.join(UP,f),path.join(OUT,'uploads',f))}
 fs.writeFileSync(path.join(OUT,'style.css'),fs.readFileSync(path.join(PUB,'style.css'),'utf8')+`
 .packs{margin:0 0 14px!important}.ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.ask .btn{flex:1 1 auto;padding-inline:10px;white-space:nowrap;text-align:center}.pd .split .ask{max-width:300px;margin-top:18px}
@@ -90,9 +90,9 @@ const msg=Object.keys(L).filter(k=>d.get(k)).map(k=>L[k]+': '+d.get(k)).join('\\
 fs.writeFileSync(path.join(OUT,'.nojekyll'),'');
 // The live admin panel: the same pages as on this computer, with GitHub in place of the server
 const REPO=process.env.GITHUB_REPOSITORY||'zenveragreen/kisan-kafe-zenvera',API=process.env.PANEL_API||'https://api.github.com',RAW=process.env.PANEL_RAW||'https://raw.githubusercontent.com';
-for(const f of ['slider.js','admin.css','admin.js','admin-live.js','rules.js'])fs.copyFileSync(path.join(PUB,f),path.join(OUT,f));
+for(const f of ['slider.js','gallery.js','admin.css','admin.js','admin-live.js','rules.js'])fs.copyFileSync(path.join(PUB,f),path.join(OUT,f));
 const skip=/^policy\.|^seo\.(checkout|track|shipping|refund)\./;
-fs.writeFileSync(path.join(OUT,'admin-data.json'),JSON.stringify({cats:W.CAT,reserved:[...W.RESERVED,'admin'],settings:Object.fromEntries(require('./public/rules').SHARED.map(k=>[k,s[k]])),registry:W.registry().filter(r=>!skip.test(r.k)).map(r=>({k:r.k,type:r.type,l:r.l,d:text[r.k]??r.d}))}));
+fs.writeFileSync(path.join(OUT,'admin-data.json'),JSON.stringify({cats:W.CAT,gallery:require('./gallery'),reserved:[...W.RESERVED,'admin'],settings:Object.fromEntries(require('./public/rules').SHARED.map(k=>[k,s[k]])),registry:W.registry().filter(r=>!skip.test(r.k)).map(r=>({k:r.k,type:r.type,l:r.l,d:text[r.k]??r.d}))}));
 fs.writeFileSync(path.join(OUT,'version.json'),JSON.stringify({at:+process.env.BUILT_AT||0}));
 fs.writeFileSync(path.join(OUT,'admin.html'),swap(fs.readFileSync(path.join(PUB,'admin.html'),'utf8').replace(/(href|src)="\//g,'$1="'),'<script src="admin.js"></script>',`<script src="rules.js"></script><script src="admin-live.js"></script><script src="admin.js"></script>`,1).replace('<meta name="robots"',`<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';connect-src 'self' ${API};img-src 'self' blob: ${RAW};style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="kk-live" content='${JSON.stringify({repo:REPO,api:API,raw:RAW})}'><meta name="robots"`));
 fs.writeFileSync(path.join(OUT,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${W.SITE}sitemap.xml\n`);

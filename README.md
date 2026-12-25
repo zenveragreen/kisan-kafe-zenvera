@@ -19,6 +19,8 @@ https://zenveragreen.github.io/kisan-kafe-zenvera/ is a website without cart, pr
 
 Changes made in the live panel come to this computer by themselves, and publishing keeps changes from both sides. If both changed the same product or text, the one on this computer wins. Prices, stock, coupons, orders, customers and passwords never leave this computer.
 
+The **Gallery and brochure** page of both panels adds, captions, orders and removes gallery photos (the `gallery` list in `content/site.json`; the first photos are in `gallery.js`) and replaces the brochure PDF.
+
 Lost a device or a key: delete the key at https://github.com/settings/personal-access-tokens and make a new one.
 
 Before working on the code, run `git pull --rebase`, because the panels add commits to `main`.

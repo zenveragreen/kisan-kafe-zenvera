@@ -20,6 +20,8 @@ const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10); // Indi
 const products=all=>q(`SELECT * FROM products ${all?'':'WHERE active=1'} ORDER BY pos,id`).all().map(r=>({...JSON.parse(r.data),id:r.id,active:r.active}));
 const saveProduct=(p,pos)=>{const {id,active,...d}=p;q('INSERT INTO products VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,active=excluded.active'+(pos===undefined?'':',pos=excluded.pos')).run(id,JSON.stringify(d),pos??(q('SELECT COALESCE(MAX(pos),0)+1 n FROM products').get().n),active?1:0)};
 if(!kv.get('seeded')){tx(()=>{require('./seed').forEach((p,i)=>saveProduct({...p,active:1},i));kv.set('seeded',true)})}
+// Honey is sold raw or processed. Updates the original text only where the owner has not rewritten it.
+{const A=', then processed, bottled and packed under our own brand.',B=', then bottled and packed under our own brand. Available raw or processed: tell us which one you want.';for(const p of products(true))if(p.c==='honey'&&p.d?.endsWith(A))saveProduct({...p,d:p.d.replace(A,B)})}
 /** Price the customer pays for a pack, after any store-wide sale. null = no price set yet. */
 function priceOf(p,v,s=settings()){
   if(!v.price)return null;let now=v.price;

@@ -101,3 +101,4 @@ dialog{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(430px,100%);max
 .also{font-size:16px;color:#5a5140}.row.more{margin-top:40px}.gh{margin:22px 0 4px}.gh+p{margin:0}.prose h3{font-size:21px;margin:1.5em 0 .3em}.prose h3+p{margin:0}.prose .qh{margin-top:0;font-size:clamp(26px,3.4vw,38px)}.prose .row{margin-top:34px}
 @media(min-width:821px){.few .cards{grid-template-columns:repeat(2,minmax(0,400px))}}
 @media(min-width:1180px) and (max-width:1420px){.zg span{display:none}nav{gap:0 16px}nav a{font-size:15.5px}}
+.few .offer{color:#fff}.few .offer h3{color:#fff}

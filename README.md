@@ -1,4 +1,4 @@
-# Kisan Kafe store
+# Kisan Kafe Zenvera
 
 Online store plus admin panel. Needs Node.js 22.13 or newer and no other packages.
 
@@ -9,6 +9,10 @@ Online store plus admin panel. Needs Node.js 22.13 or newer and no other package
 - Checks: `node test.js` (uses a temporary store and a fake payment gateway)
 
 Everything you enter (products, orders, photos, settings) is in the `data` folder. Back this folder up. It also holds customer details and the Razorpay secret, so never share it or put it in a public repository.
+
+## Information-only website on GitHub Pages
+
+`node build-github.js` makes a website without cart, prices, checkout or admin panel in the `github-site` folder, using the texts, photos and products of the store on this computer. It is published from the `gh-pages` branch at https://zenveragreen-bot.github.io/kisan-kafe-zenvera/. After changing something in the admin panel, run it again and publish the folder again.
 
 ## Putting it online
 

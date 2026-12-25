@@ -90,7 +90,7 @@ async function handle(r,res){
   if(p==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${W.SITE}sitemap.xml\n`)}
   if(p==='/sitemap.xml'){res.writeHead(200,{'Content-Type':'application/xml'});const c=kv.get('content',{});return res.end(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...W.STATIC.filter(x=>!['checkout','track'].includes(x)&&(!['shipping','refund'].includes(x)||c['policy.'+x])),...products().map(p=>p.id)].map(x=>`<url><loc>${W.SITE}${x==='index'?'':x+'.html'}</loc></url>`).join('')}</urlset>`)}
   const m=/^\/(images|uploads)\/([\w-][\w.-]*)$/.exec(p);if(m)return file(res,path.join(m[1]==='images'?path.join(PUB,'images'):UP,m[2]),'public, max-age=86400');
-  if(/^\/(style|admin)\.css$|^\/(shop|admin|rules)\.js$/.test(p))return file(res,path.join(PUB,p.slice(1)));
+  if(/^\/(style|admin)\.css$|^\/(shop|slider|admin|rules)\.js$/.test(p))return file(res,path.join(PUB,p.slice(1)));
   const n=p==='/'?'index':(/^\/([a-z0-9-]+)(\.html)?$/.exec(p)||[])[1];let html=null,code=200;
   if(n==='order'){const o=O.byNo(+u.searchParams.get('no')||0),t=u.searchParams.get('t')||'';if(o&&t.length===o.token.length&&crypto.timingSafeEqual(Buffer.from(t.padEnd(24).slice(0,24)),Buffer.from(o.token)))html=W.render('order',o);res.setHeader('Referrer-Policy','no-referrer')}
   else if(W.STATIC.includes(n))html=W.render(n,u);else{const x=products().find(x=>x.id===n);if(x)html=W.render('product',x)}

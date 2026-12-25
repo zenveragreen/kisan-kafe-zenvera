@@ -24,8 +24,8 @@ const festCss=`
 /* Christmas and New Year */
 .fest,.star,.lights,.snow,.fire,.rl{display:none}[data-fest=x] .fest-x,[data-fest=n] .fest-n{display:block}.fest-x{background:#a51d1a}.fest-n{background:var(--green)}
 [data-fest] .lights{display:block;position:absolute;z-index:2;inset:0 0 auto;height:66px;background:${lights(-1)} 0 0/300px 66px repeat-x;pointer-events:none}.lights i{position:absolute;inset:0;background:${lights(0)} 0 0/300px 66px repeat-x}.lights i:nth-child(2){background-image:${lights(1)}}.lights i:nth-child(3){background-image:${lights(2)}}
-[data-fest] .hero{padding-top:78px;background:linear-gradient(#0a1b33,#12384a 62%,#1f5b58)}[data-fest] .title{padding-top:clamp(82px,8vw,104px)}
-[data-fest] .hero h1{color:#ffd75f}[data-fest] .hero p{color:#f6f1e3}[data-fest] .hero .btn:not(.line){background:var(--honey);border-color:var(--honey);color:var(--ink)}[data-fest] .hero .btn:not(.line):hover{background:#ffd75f}[data-fest] .hero .btn.line{border-color:#fff}
+[data-fest] .hero{padding-top:58px;background:linear-gradient(#0a1b33,#12384a 62%,#1f5b58)}[data-fest] .title{padding-top:78px}
+[data-fest] .hero :is(h1,h2){color:#ffd75f}[data-fest] .hero p{color:#f6f1e3}[data-fest] .hero .btn:not(.line){background:var(--honey);border-color:var(--honey);color:var(--ink)}[data-fest] .hero .btn:not(.line):hover{background:#ffd75f}[data-fest] .hero .btn.line{border-color:#fff}
 [data-fest] .hero .roof{fill:#b8651d}[data-fest] .hutbig{position:relative}[data-fest] .rl{display:block;position:absolute;z-index:2;inset:0 0 auto;width:100%;overflow:visible}
 [data-fest] .star{display:block;position:absolute;z-index:3;left:50%;top:0;width:10%;transform:translate(-50%,-62%);filter:drop-shadow(0 0 10px #ffd54a)}
 [data-fest=x] .hutbig .roof{filter:drop-shadow(0 -6px 0 #fff)}[data-fest=x] .field path:nth-of-type(1){fill:#a9c6d3}[data-fest=x] .field path:nth-of-type(2){fill:#dfeaf0}[data-fest=x] .field path:nth-of-type(3){fill:#fff}[data-fest=x] .field circle{fill:#fff}
@@ -90,7 +90,7 @@ const msg=Object.keys(L).filter(k=>d.get(k)).map(k=>L[k]+': '+d.get(k)).join('\\
 fs.writeFileSync(path.join(OUT,'.nojekyll'),'');
 // The live admin panel: the same pages as on this computer, with GitHub in place of the server
 const REPO=process.env.GITHUB_REPOSITORY||'zenveragreen/kisan-kafe-zenvera',API=process.env.PANEL_API||'https://api.github.com',RAW=process.env.PANEL_RAW||'https://raw.githubusercontent.com';
-for(const f of ['admin.css','admin.js','admin-live.js','rules.js'])fs.copyFileSync(path.join(PUB,f),path.join(OUT,f));
+for(const f of ['slider.js','admin.css','admin.js','admin-live.js','rules.js'])fs.copyFileSync(path.join(PUB,f),path.join(OUT,f));
 const skip=/^policy\.|^seo\.(checkout|track|shipping|refund)\./;
 fs.writeFileSync(path.join(OUT,'admin-data.json'),JSON.stringify({cats:W.CAT,reserved:[...W.RESERVED,'admin'],settings:Object.fromEntries(require('./public/rules').SHARED.map(k=>[k,s[k]])),registry:W.registry().filter(r=>!skip.test(r.k)).map(r=>({k:r.k,type:r.type,l:r.l,d:text[r.k]??r.d}))}));
 fs.writeFileSync(path.join(OUT,'version.json'),JSON.stringify({at:+process.env.BUILT_AT||0}));

@@ -308,5 +308,92 @@
  },
  "content": {
   "seo.index.title": "Kisan Kafe | Pure Honey,  & Bee Products"
- }
+ },
+ "gallery": [
+  {
+   "img": "images/gallery-hamper.webp",
+   "cap": "Presenting a Zenvera Green gift hamper",
+   "cat": "events"
+  },
+  {
+   "img": "images/gallery-stall.webp",
+   "cap": "Our stall with honey, amla products and gift hampers",
+   "cat": "events"
+  },
+  {
+   "img": "images/gallery-fair.webp",
+   "cap": "With a jar of our honey at an agriculture fair",
+   "cat": "events"
+  },
+  {
+   "img": "images/gallery-team.webp",
+   "cap": "Our team and guests at the stall",
+   "cat": "events"
+  },
+  {
+   "img": "images/hamper-4-large.webp",
+   "cap": "Four-jar gift hamper in a jute bag",
+   "cat": "hampers"
+  },
+  {
+   "img": "images/candy-table.webp",
+   "cap": "Amla candy, sweet and chatpati",
+   "cat": "products"
+  },
+  {
+   "img": "images/murabba-table.webp",
+   "cap": "Amla murabba made with desi khand",
+   "cat": "products"
+  },
+  {
+   "img": "images/honey-table.webp",
+   "cap": "Mustard and multi-flora honey",
+   "cat": "products"
+  },
+  {
+   "img": "images/hamper-2-pair.webp",
+   "cap": "Two-jar gift hampers with a best wishes tag",
+   "cat": "hampers"
+  },
+  {
+   "img": "images/range.webp",
+   "cap": "Our range of honey, bee pollen and amla products",
+   "cat": "products"
+  },
+  {
+   "img": "images/pollen-garden.webp",
+   "cap": "Bee pollen",
+   "cat": "products"
+  },
+  {
+   "img": "images/guide-honey.webp",
+   "cap": "The goodness of honey",
+   "cat": "guides"
+  },
+  {
+   "img": "images/guide-bee-pollen.webp",
+   "cap": "The goodness of bee pollen",
+   "cat": "guides"
+  },
+  {
+   "img": "images/guide-amla-murabba.webp",
+   "cap": "The goodness of amla murabba",
+   "cat": "guides"
+  },
+  {
+   "img": "images/guide-amla-candy.webp",
+   "cap": "The goodness of amla candy",
+   "cat": "guides"
+  },
+  {
+   "img": "images/guide-honey-nut-crunch.webp",
+   "cap": "The goodness of Honey Nut Crunch",
+   "cat": "guides"
+  },
+  {
+   "img": "images/guide-beeswax-candle.webp",
+   "cap": "The goodness of a beeswax candle",
+   "cat": "guides"
+  }
+ ]
 }

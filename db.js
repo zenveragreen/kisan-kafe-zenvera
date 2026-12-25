@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS sessions(h TEXT PRIMARY KEY,exp INTEGER NOT NULL);`);
 const q=s=>db.prepare(s);
 const kv={get:(k,d)=>{const r=q('SELECT v FROM kv WHERE k=?').get(k);return r?JSON.parse(r.v):d},set:(k,v)=>q('INSERT INTO kv VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k,JSON.stringify(v)),del:k=>q('DELETE FROM kv WHERE k=?').run(k)};
 let depth=0;
-const tx=f=>{if(depth)return f();db.exec('BEGIN IMMEDIATE');depth++;try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}finally{depth--}};
+const tx=f=>{if(depth)return f();if(db.transaction){depth++;try{return db.transaction(f)}finally{depth--}}db.exec('BEGIN IMMEDIATE');depth++;try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}finally{depth--}};
 const DEF={phone1:'+91 94667 01766',phone2:'+91 96714 26705',wa:'919466701766',email:'zenveragreen@gmail.com',reg:'460, Ground Floor, Gali Number 7, Devru Road, Sonipat - 131001, Haryana, India',branch:'Karnal, Haryana, India',gst:'06AAEFZ4658D1Z1',ig:'https://www.instagram.com/zenveragreen/',fssai:'',gsc:'',announce:'',shipFee:0,freeAbove:0,minOrder:0,cod:true,codFee:0,online:false,rzpKey:'',rzpSecret:'',saleOn:false,salePercent:0,saleCat:'',saleUntil:''};
 const settings=()=>({...DEF,...kv.get('settings',{})});
 const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10); // India date

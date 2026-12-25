@@ -1,16 +1,16 @@
 // End-to-end check against a temporary store and a fake Razorpay. Never touches the real data folder.
 const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto'),{spawn}=require('child_process'),assert=require('assert');
-const D=fs.mkdtempSync(path.join(os.tmpdir(),'kk-')),P=4291,R=4292,U=`http://localhost:${P}`,SEC='test_secret';let paidList=[],rn=0,down=false;
+const D=fs.mkdtempSync(path.join(os.tmpdir(),'kk-')),P=4291,R=4292,CF=process.env.CF_PORT,U=`http://${CF?"127.0.0.1":"localhost"}:${CF||P}`,SEC='test_secret';let paidList=[],rn=0,down=false;
 const rz=http.createServer((q,s)=>{let b='';q.on('data',c=>b+=c).on('end',()=>{if(down){s.writeHead(500);return s.end('{}')}s.setHeader('Content-Type','application/json');s.end(JSON.stringify(q.method==='POST'?{id:'order_'+ ++rn,amount:JSON.parse(b).amount}:{items:paidList}))})}).listen(R);
 let ck='';const call=async(m,u,b,h={})=>{const r=await fetch(U+u,{method:m,headers:{...(b!==undefined?{'Content-Type':'application/json','x-kk':'1'}:{}),cookie:ck,...h},body:b===undefined?undefined:Buffer.isBuffer(b)?b:JSON.stringify(b)});const t=await r.text();let j;try{j=JSON.parse(t)}catch{}return {s:r.status,j,t,h:r.headers}};
 const post=(u,b,h)=>call('POST',u,b,h),adm=async(u,b)=>{const r=b===undefined?await call('GET','/api/admin'+u):await post('/api/admin'+u,b);assert.equal(r.s,200,u+' '+r.t);return r.j};
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++};
-(async()=>{const p=spawn(process.execPath,['server.js'],{cwd:__dirname,env:{...process.env,DATA_DIR:D,PORT:P,SITE_URL:'https://zenveragreen.in',RZP_BASE:`http://localhost:${R}`},stdio:['ignore','pipe','inherit']});
- try{await new Promise(r=>p.stdout.once('data',r));
+(async()=>{const p=CF?{kill(){}}:spawn(process.execPath,['server.js'],{cwd:__dirname,env:{...process.env,DATA_DIR:D,PORT:P,SITE_URL:'https://zenveragreen.in',RZP_BASE:`http://localhost:${R}`},stdio:['ignore','pipe','inherit']});
+ try{if(!CF)await new Promise(r=>p.stdout.once('data',r));
  // access
  ok((await call('GET','/api/admin/state')).s===401,'state needs login');ok((await post('/api/admin/settings',{cod:false})).s===401,'write needs login');ok((await call('GET','/api/admin/orders.csv')).s===401,'csv needs login');
  ok((await post('/api/admin/setup',{password:'short'})).s===400,'short password');ok((await post('/api/admin/setup',{password:'longenough1'},{'x-forwarded-for':'1.2.3.4'})).s===400,'remote setup blocked');
- let r=await post('/api/admin/setup',{password:'longenough1'});ck=r.h.get('set-cookie').split(';')[0];ok(r.s===200&&/HttpOnly; SameSite=Strict/.test(r.h.get('set-cookie')),'setup');ok((await post('/api/admin/setup',{password:'another-pass'})).s===400,'setup once');
+ let r=await post('/api/admin/setup',{password:'longenough1',code:'test-setup-code'});ck=r.h.get('set-cookie').split(';')[0];ok(r.s===200&&/HttpOnly; SameSite=Strict/.test(r.h.get('set-cookie')),'setup');ok((await post('/api/admin/setup',{password:'another-pass'})).s===400,'setup once');
  ok((await call('POST','/api/admin/settings',Buffer.from('{}'),{'x-kk':'0'})).s===400,'csrf header');
  // unpriced products cannot be sold
  const who={name:'Test',phone:'98765 43210',address:'1 Road',city:'Karnal',state:'Haryana',pin:'132001'},it=(q=1,s='500 g',id='mustard-honey')=>[{id,s,q}];
@@ -56,7 +56,7 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++};
  r=(await call('GET','/mustard-honey.html')).t;ok(r.includes('sarson ka shahad')&&/"@type":"Offer"[^}]*"price":300/.test(r),'product keywords and price for Google');
  await adm('/content',{set:{'seo.honey.title':'My honey title','seo.mustard-honey.also':'peeli sarson honey'}});ok((await call('GET','/honey.html')).t.includes('<title>My honey title</title>')&&(await call('GET','/mustard-honey.html')).t.includes('peeli sarson honey'),'SEO is editable');
  await adm('/settings',{gsc:'<meta name="google-site-verification" content="abc_DEF-1234567" />'});ok((await call('GET','/')).t.includes('name="google-site-verification" content="abc_DEF-1234567"'),'Search Console code');ok((await post('/api/admin/settings',{gsc:'"><script>'})).s===400,'bad Search Console code');
- const www=await new Promise(f=>http.get({port:P,path:'/honey.html?a=1',headers:{host:'www.zenveragreen.in'}},x=>{x.resume();f(x)}));ok(www.statusCode===301&&www.headers.location==='https://zenveragreen.in/honey.html?a=1','www leads to one address')}
+ const www=await new Promise(f=>http.get({host:CF?"127.0.0.1":"localhost",port:CF||P,path:'/honey.html?a=1',headers:{host:'www.zenveragreen.in'}},x=>{x.resume();f(x)}));ok(www.statusCode===301&&www.headers.location==='https://zenveragreen.in/honey.html?a=1','www leads to one address')}
  // no Hindi left in the panel or its messages
  for(const f of['server.js','views.js','seo.js','public/admin.js','public/admin.html','public/shop.js'])ok(!/[\u0900-\u097F]/.test(fs.readFileSync(path.join(__dirname,f),'utf8')),'English only: '+f);
  // editing the site

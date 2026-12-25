@@ -41,8 +41,8 @@ async function place(b){
     if(b.coupon&&Q.couponError)throw new Bad(Q.couponError,{quote:Q});if(Q.sub-Q.discount<Q.minOrder)throw new Bad(`The minimum order is ${money(Q.minOrder)}.`,{quote:Q});
     if(Q.notes.length||Q.total!==b.total)throw new Bad('Prices or stock have changed. Please check the updated total and place the order again.',{quote:Q});
     const token=crypto.randomBytes(12).toString('hex'),online=b.method==='online';
-    if(!q('SELECT 1 FROM orders LIMIT 1').get())q("INSERT OR IGNORE INTO sqlite_sequence(name,seq) SELECT 'orders',1000 WHERE NOT EXISTS(SELECT 1 FROM sqlite_sequence WHERE name='orders')").run();
-    const no=Number(q('INSERT INTO orders(token,created,status,method,total,phone,name,coupon,data) VALUES(?,?,?,?,?,?,?,?,?)').run(token,Date.now(),online?'unpaid':'new',b.method,Q.total,phone,c.name,Q.coupon||null,JSON.stringify({...c,lines:Q.lines,sub:Q.sub,discount:Q.discount,ship:Q.ship,codFee:Q.codFee,history:[[online?'unpaid':'new',Date.now()]]})).lastInsertRowid);
+    const no=q('SELECT MAX(COALESCE(MAX(no),0),1000)+1 n FROM orders').get().n;
+    q('INSERT INTO orders(no,token,created,status,method,total,phone,name,coupon,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run(no,token,Date.now(),online?'unpaid':'new',b.method,Q.total,phone,c.name,Q.coupon||null,JSON.stringify({...c,lines:Q.lines,sub:Q.sub,discount:Q.discount,ship:Q.ship,codFee:Q.codFee,history:[[online?'unpaid':'new',Date.now()]]}));
     moveStock(Q.lines,-1);useCoupon(Q.coupon,1);return byNo(no)});
   if(o.method!=='online')return {no:o.no,token:o.token};
   try{const r=await rzp('/v1/orders',{amount:o.total*100,currency:'INR',receipt:'KK'+o.no,payment_capture:1});q('UPDATE orders SET rzp=? WHERE no=?').run(r.id,o.no);

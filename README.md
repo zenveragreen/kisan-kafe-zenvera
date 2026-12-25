@@ -26,3 +26,15 @@ Use a host that runs Node.js **and keeps files on a permanent disk** (a small VP
 `DATA_DIR` may start with `~/` for the home folder, for example `~/kisan-kafe-data`. When `SITE_URL` is set, the www and non-www addresses both lead to it.
 
 Run one copy of the server only.
+
+## Free hosting on Cloudflare
+
+The same store also runs on Cloudflare's free Workers plan (`wrangler.jsonc` and the `cloudflare` folder). Orders, settings and uploaded photos are kept in a Cloudflare Durable Object, not in the `data` folder, so a store put online this way starts fresh.
+
+- Put it online: `npx wrangler deploy`, or connect the GitHub repository in Cloudflare under Workers & Pages (deploy command `npx wrangler deploy`)
+- Add a secret named `SETUP_CODE` (a long random code), then open `/admin` and create the password with it
+- Own domain: connect it to the Worker, then add the variable `SITE_URL`, for example `https://zenveragreen.in`
+- Forgot the password: add or change the secret `RESET_PASSWORD` (any new value), then create a password again with the setup code
+- Keep online payment off here: Cloudflare's terms do not allow collecting card details on a site that uses its free services. Cash on delivery is fine
+- Copy of the orders: Admin, Orders, "Download for Excel"
+- Checks: run `npx wrangler dev --port 4390 --var SETUP_CODE:test-setup-code --var SITE_URL:https://zenveragreen.in --var RZP_BASE:http://localhost:4292`, then `node test.js` with `CF_PORT=4390` (needs an empty store)

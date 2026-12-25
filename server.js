@@ -103,6 +103,7 @@ async function handle(r,res){
   else if(W.STATIC.includes(n))html=W.render(n,u);else{const x=products().find(x=>x.id===n);if(x)html=W.render('product',x)}
   if(!html){html=W.render('notfound');code=404}
   res.writeHead(code,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});res.end(html)}
-const server=http.createServer((r,res)=>handle(r,res).catch(e=>{const bad=e instanceof Bad;if(!bad)console.error(e);if(res.headersSent)return res.end();res.writeHead(e.code>=400&&e.code<500?e.code:bad?400:500,{'Content-Type':'application/json'});res.end(JSON.stringify({error:bad?e.message:'Something went wrong. Please try again.',...(e.extra||{})}))}));
-W.registry();server.listen(PORT,HOST,()=>console.log(`Kisan Kafe is running.\n  Website: http://localhost:${PORT}\n  Admin:   http://localhost:${PORT}/admin`));
-setInterval(()=>O.sweep().catch(console.error),12e4).unref();
+const app=(r,res)=>handle(r,res).catch(e=>{const bad=e instanceof Bad;if(!bad)console.error(e);if(res.headersSent)return res.end();res.writeHead(e.code>=400&&e.code<500?e.code:bad?400:500,{'Content-Type':'application/json'});res.end(JSON.stringify({error:bad?e.message:'Something went wrong. Please try again.',...(e.extra||{})}))});
+module.exports={app};W.registry();
+if(!globalThis.KK){http.createServer(app).listen(PORT,HOST,()=>console.log(`Kisan Kafe is running.\n  Website: http://localhost:${PORT}\n  Admin:   http://localhost:${PORT}/admin`));
+setInterval(()=>O.sweep().catch(console.error),12e4).unref();}

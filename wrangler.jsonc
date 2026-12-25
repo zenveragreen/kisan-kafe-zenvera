@@ -1,0 +1,14 @@
+{
+  "name": "kisan-kafe",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": {"node:sqlite": "./cloudflare/sqlite.js", "fs": "./cloudflare/fs.js"},
+  "define": {"__dirname": "\"/app\""},
+  "rules": [{"type": "Text", "globs": ["**/*.txt"], "fallthrough": true}],
+  "assets": {"directory": "./public", "binding": "ASSETS", "html_handling": "none", "run_worker_first": ["/*", "!/images/*"]},
+  "durable_objects": {"bindings": [{"name": "STORE", "class_name": "Store"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Store"]}],
+  "keep_vars": true,
+  "observability": {"enabled": true}
+}

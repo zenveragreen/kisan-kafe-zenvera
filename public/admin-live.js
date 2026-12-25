@@ -38,7 +38,7 @@ async function watch(){clearTimeout(timer);const l=JSON.parse(box.get(LAST)||'nu
   show(Date.now()-l.at<4e5?'Saved. The website is updating. This takes 1 to 2 minutes.':'Saved, but the website is taking longer than usual to update. Look again in a few minutes.');timer=setTimeout(watch,6000)}
 const [owner,repo]=C.repo.split('/');
 globalThis.KKLIVE={watch,repo,
- newKey:'https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:'Kisan Kafe website panel',description:'Lets the admin panel change the website',target_name:owner,expires_in:'366',contents:'write'}),
+ newKey:'https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:'Kisan Kafe website panel',description:'Lets the admin panel change the website',target_name:owner,expires_in:'365',contents:'write'}),
  in:()=>!!key,
  async start(){info=await fetch('admin-data.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>{throw new Error('The panel could not load. Check your internet and reload the page.')})},
  // Storing an unused scrap of text proves the key may write, before the panel opens

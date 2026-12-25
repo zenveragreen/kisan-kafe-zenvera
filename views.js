@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),{kv,settings,products,priceOf}=require('./db'),{money,STATES}=require('./orders'),SEO=require('./seo');
 const ROOF=fs.readFileSync(path.join(__dirname,'roof.txt'),'utf8');
 const SITE=(process.env.SITE_URL||'https://zenveragreen.in').replace(/\/$/,'')+'/';
-const CAT={honey:'Honey',bee:'Bee products',amla:'Amla products'};
+const CAT={honey:'Honey',bee:'Bee products',amla:'Amla products',hamper:'Gift hampers'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reg=new Map();let over={};
 const val=(k,d,type,l)=>{if(!reg.has(k))reg.set(k,{k,d,type,l});return over[k]??d};
@@ -30,7 +30,7 @@ function buy(p,f,s){
 <div class="buy" data-id="${esc(p.id)}" data-n="${esc(p.n)}"><button class="btn line" data-add${off?' disabled':''}>Add to cart</button><button class="btn" data-buy${off?' disabled':''}>${first?.out&&first.pr?'Sold out':'Buy now'}</button></div>`}
 const card=(p,s)=>`<article class="card" data-cat="${esc(p.c)}"><a href="${esc(p.id)}.html" tabindex="-1" aria-hidden="true">${pack(p)}</a><h3><a href="${esc(p.id)}.html">${esc(p.n)}</a></h3><p>${esc(p.t)}</p>${buy(p,'c',s)}</article>`;
 const cards=(a,s)=>`<div class="cards">${a.map(p=>card(p,s)).join('')}</div>`;
-const NAV=[['index','Home'],['products','Shop'],['about','About us'],['business','B2B & market linkages'],['marketplace','Digital marketplace'],['contact','Contact us']];
+const NAV=[['index','Home'],['products','Shop'],['gift-hampers','Gift hampers'],['about','About us'],['business','B2B & market linkages'],['marketplace','Digital marketplace'],['contact','Contact us']];
 const cta=(k,h,p,a)=>`<section class="band cta"><div class="wrap"><h2>${T(k+'.title',h)}</h2><p>${T(k+'.text',p)}</p><div class="row">${a}</div></div></section>`;
 const title=(k,h,p)=>`<section class="band title"><div class="wrap"><h1>${T(k+'.title',h)}</h1><p>${T(k+'.intro',p)}</p></div>${roof}</section>`;
 const people=pre=>`<div class="people"><article>${I('people.1.photo','ritu-sharma','Dr. Ritu Sharma')}<div><h3>${T('people.1.name','Dr. Ritu Sharma')}</h3><p class="role">${T('people.1.role','Founder and Managing Partner')}</p><p>${T('people.1.text','Horticulture and agribusiness expert with 18+ years of experience. Leads strategy, business development and partnerships.')}</p></div></article>
@@ -56,7 +56,7 @@ function page(file,ttl,desc,body,{extra='',active=file,noindex=false,image='imag
 <main id="main">${body}</main>
 <footer class="band foot"><div class="wrap"><div class="logos"><a href="index.html">${kk()}</a><a href="about.html">${zg()}</a><p>${T('footer.tagline','Connecting agricultural products with markets. Empowering rural enterprises.')}</p></div>
 <div class="cols"><div><h2>Shop</h2>${ps.map(p=>`<a href="${esc(p.id)}.html">${esc(p.n)}</a>`).join('')}<a href="track.html">Track your order</a></div>
-<div><h2>Guides</h2><a href="honey.html">Buy honey online</a><a href="amla-products.html">Amla murabba and candy</a><a href="bee-products.html">Bee pollen and beeswax</a></div>
+<div><h2>Guides</h2><a href="honey.html">Buy honey online</a><a href="amla-products.html">Amla murabba and candy</a><a href="bee-products.html">Bee pollen and beeswax</a><a href="gift-hampers.html">Gift hampers</a></div>
 <div><h2>Company</h2><a href="about.html">About us</a><a href="about.html#leadership">Our leadership</a><a href="about.html#vision">Our vision and mission</a><a href="marketplace.html">Digital marketplace</a></div>
 <div><h2>Business</h2><a href="business.html#buyers">For buyers</a><a href="business.html#producers">For FPOs and SHGs</a><a href="products.html#bulk">Bulk honey</a><a href="contact.html">Contact us</a></div>
 <div class="reach"><h2>Contact</h2>${tel(s.phone1)}${tel(s.phone2)}<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>${ig?`<a href="${ig}" rel="noopener">Instagram</a>`:''}<p><b>Registered office</b><br>${esc(s.reg)}</p><p><b>Branch office</b><br>${esc(s.branch)}</p></div></div>
@@ -74,6 +74,7 @@ index(){const s=settings(),ps=products();return page('index','Kisan Kafe | Honey
 <section class="hero"><div class="wrap"><div class="say"><h1>${T('home.hero.title','Pure honey and amla products from Haryana')}</h1><p>${T('home.hero.text','Where nature meets tradition: mustard and multiflora honey from beekeeping farmers, amla murabba and candy made with desi khand, and natural bee products.')}</p><div class="row">${btn('products.html','Shop now')}${btn('contact.html?type=Bulk%20honey%20order','Bulk orders','line')}</div></div>
 <div class="hutbig">${roof}<div class="shelf">${['murabba','multiflora','mustard','pollen','candy-sweet'].map((f,i)=>I('home.hero.jar'+(i+1),f,'Kisan Kafe product jar','')).join('')}</div></div></div>
 <svg class="field" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path fill="#7fa52a" d="M0 60C300 0 560 20 860 50s500 10 740-20v190H0Z"/><path fill="#3f7d1f" d="M0 110c260-50 620-20 900 0s480 0 700-30v140H0Z"/>${flowers}<path fill="#0c4a1e" d="M0 196c400-40 900-10 1600-20v44H0Z"/></svg></section>
+${ps.some(p=>p.c==='hamper')?`<section class="band honeybg"><div class="wrap split"><div><h2>${T('home.hamper.title','Gift hampers, ready to give')}</h2><p>${T('home.hamper.text1','Honey, bee pollen, amla murabba and amla candy in a jute bag, with a "With Best Wishes From" tag for your name.')}</p><p>${T('home.hamper.text2','Choose 2 or 4 jars, small or large. Good for New Year, festivals, weddings and company gifts.')}</p><div class="row">${btn('gift-hampers.html','See gift hampers')}</div></div>${I('home.hamper.photo','hamper-4-large','Jute gift hamper with honey, bee pollen, amla candy and amla murabba')}</div></section>`:''}
 <section class="band"><div class="wrap"><div class="head"><h2>${T('home.shop.title','Buy honey, amla and bee products online')}</h2><p>${T('home.shop.text','Pick a pack size, add it to your cart and check out in a minute.')}</p></div>${cards(ps,s)}<div class="row more">${btn('honey.html','Honey guide','line')}${btn('amla-products.html','Amla guide','line')}${btn('bee-products.html','Bee products guide','line')}</div></div></section>
 <section class="band brown"><div class="wrap split"><div><h2>${T('home.honey.title','Pure honey, from source to jar')}</h2><p>${T('home.honey.text1','We source honey directly from beekeeping farmers and handle its procurement, processing, bottling, packaging and branding ourselves. You can have it raw or processed, whichever you prefer.')}</p><p>${T('home.honey.text2','Buying in volume? Raw and processed honey are both available in bulk for traders, food businesses and natural product companies.')}</p><div class="row">${btn('products.html#bulk','See bulk supply','gold')}</div></div>${I('home.honey.photo','honey-table','Honey jars around a glass bowl of honey')}</div></section>
 <section class="band"><div class="wrap split flip"><div><h2>${T('home.company.title','Your partner in agri-business and market opportunities')}</h2><p>${T('home.company.text1','Zenvera Green is an agriculture-focused partnership firm based in Haryana. We procure, trade, process, brand and market honey and other natural and agricultural products.')}</p><p>${T('home.company.text2','Beyond our own range, we help Farmer Producer Organisations (FPOs), Self-Help Groups (SHGs) and rural entrepreneurs reach buyers through B2B marketing and business linkages.')}</p><div class="row">${btn('about.html','Discover Zenvera Green')}</div></div>${I('home.company.photo','range','The Kisan Kafe product range')}</div></section>
@@ -109,10 +110,10 @@ ${more.length?`<section class="band"><div class="wrap"><div class="head"><h2>Mor
 category(k){const s=settings(),c=SEO.CATS[k],ps=products().filter(p=>p.c===c.cat),Q=c.faq.map(([q,a],i)=>[T(`cat.${k}.q${i+1}`,q),T(`cat.${k}.a${i+1}`,a)]).filter(([q,a])=>q&&a);
  return page(k,'','',`
 ${title('cat.'+k,c.h,c.p)}
-${ps.length?`<section class="band"><div class="wrap">${cards(ps,s)}</div></section>`:''}
+${ps.length?`<section class="band"><div class="wrap${ps.length<3?' few':''}">${cards(ps,s)}</div></section>`:''}
 <section class="band honeybg"><div class="wrap split"><div><h2>${T(`cat.${k}.guide`,c.gh)}</h2>${c.guide.map(([t,d],i)=>`<h3 class="gh">${T(`cat.${k}.g${i+1}title`,t)}</h3><p>${T(`cat.${k}.g${i+1}text`,d)}</p>`).join('')}</div>${I(`cat.${k}.photo`,...c.photo,'loading="lazy" class="tall"')}</div></section>
 ${Q.length?`<section class="band"><div class="wrap prose"><h2 class="qh">${T(`cat.${k}.faq`,c.qh)}</h2>${Q.map(([q,a])=>`<h3>${q}</h3><p>${a}</p>`).join('')}<div class="row">${btn('products.html','See all products')}${btn('contact.html','Ask us a question','line')}</div></div></section>`:''}`,
- {active:'products',image:`images/${c.photo[0]}.webp`,extra:crumbs([['Shop','products.html'],[CAT[c.cat],k+'.html']])})},
+ {active:c.cat==='hamper'?k:'products',image:`images/${c.photo[0]}.webp`,extra:crumbs([['Shop','products.html'],[CAT[c.cat],k+'.html']])})},
 
 business(){return page('business','B2B & Market Linkages | Zenvera Green','Bulk sourcing for buyers, and product promotion and buyer connections for FPOs, SHGs and rural enterprises.',`
 ${title('business','Connecting agricultural producers with business opportunities','We bring together producers, manufacturers, FPOs, SHGs, rural entrepreneurs and buyers through B2B marketing, product promotion and business connections.')}

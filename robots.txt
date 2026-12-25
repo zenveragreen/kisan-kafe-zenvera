@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zenveragreen-bot.github.io/kisan-kafe-zenvera/sitemap.xml

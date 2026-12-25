@@ -1,7 +1,7 @@
 // Pricing, coupons, stock, orders and Razorpay.
 const crypto=require('crypto'),{q,tx,settings,products,saveProduct,priceOf,today}=require('./db');
 const RZP=process.env.RZP_BASE||'https://api.razorpay.com';
-class Bad extends Error{constructor(m,extra){super(m);this.extra=extra}}
+const {Bad}=require('./public/rules');
 const money=n=>'₹'+Number(n).toLocaleString('en-IN');
 const onlineReady=s=>!!(s.online&&s.rzpKey&&s.rzpSecret);
 const getCoupon=code=>{const r=q('SELECT * FROM coupons WHERE code=?').get(code);return r&&{...JSON.parse(r.data),code:r.code,used:r.used}};

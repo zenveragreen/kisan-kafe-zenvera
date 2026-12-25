@@ -1,0 +1,312 @@
+{
+ "products": [
+  {
+   "id": "mustard-honey",
+   "active": 1,
+   "n": "Mustard Honey",
+   "c": "honey",
+   "img": "images/mustard.webp",
+   "style": "jar",
+   "wide": "images/mustard-garden.webp",
+   "v": [
+    {
+     "s": "500 g"
+    },
+    {
+     "s": "1 kg"
+    }
+   ],
+   "t": "The golden goodness of mustard blossoms",
+   "d": "Honey from mustard flowers, sourced directly from beekeeping farmers, then bottled and packed under our own brand. Available raw or processed: tell us which one you want.",
+   "use": [
+    "Spread it on toast",
+    "Enjoy it with warm parathas",
+    "Pair it with dry fruits"
+   ],
+   "care": [
+    "Honey can crystallise. This is a natural process, not spoilage or adulteration. Flower source, temperature and storage decide how quickly it happens.",
+    "If you prefer liquid honey, place the jar in warm water to gently soften it.",
+    "Not for infants under 1 year."
+   ]
+  },
+  {
+   "id": "multiflora-honey",
+   "active": 1,
+   "n": "Multi-flora Honey",
+   "c": "honey",
+   "img": "images/multiflora.webp",
+   "style": "jar",
+   "wide": "images/honey-table.webp",
+   "v": [
+    {
+     "s": "250 g"
+    },
+    {
+     "s": "500 g"
+    },
+    {
+     "s": "1 kg"
+    }
+   ],
+   "t": "The goodness of many blossoms",
+   "d": "Honey gathered from many kinds of flowers, sourced directly from beekeeping farmers, then bottled and packed under our own brand. Available raw or processed: tell us which one you want.",
+   "use": [
+    "Spread it on toast",
+    "Enjoy it with warm parathas",
+    "Pair it with dry fruits"
+   ],
+   "care": [
+    "Honey can crystallise. This is a natural process, not spoilage or adulteration. Flower source, temperature and storage decide how quickly it happens.",
+    "If you prefer liquid honey, place the jar in warm water to gently soften it.",
+    "Not for infants under 1 year."
+   ]
+  },
+  {
+   "id": "honey-nut-crunch",
+   "active": 1,
+   "n": "Honey Nut Crunch",
+   "c": "honey",
+   "img": "images/nut-crunch.webp",
+   "style": "photo",
+   "wide": "",
+   "v": [
+    {
+     "s": "50 g"
+    },
+    {
+     "s": "200 g"
+    }
+   ],
+   "t": "Crunchy nuts, sweetened by honey",
+   "d": "Honey and nuts together in one snack, with a crunchy bite and a honey-sweet taste. For anyone who likes honey with dry fruits, at home, in the office or on the go.",
+   "use": [
+    "Straight from the pack",
+    "Sprinkled over yoghurt, oats or cereal",
+    "As a topping on kheer, ice cream or fruit",
+    "Alongside your evening tea"
+   ],
+   "care": [
+    "Contains nuts and honey. Avoid if you are allergic to nuts or bee products.",
+    "Not for infants under 1 year. Whole nuts can choke young children.",
+    "People with diabetes should consider the sugar content and portion size."
+   ]
+  },
+  {
+   "id": "bee-pollen",
+   "active": 1,
+   "n": "Bee Pollen",
+   "c": "bee",
+   "img": "images/pollen.webp",
+   "style": "jar",
+   "wide": "images/pollen-garden.webp",
+   "v": [
+    {
+     "s": "100 g"
+    }
+   ],
+   "t": "Collected by bees, gifted by nature",
+   "d": "Bee pollen is made of pollen grains collected by worker bees. Small golden granules, sourced and marketed as part of our natural bee product range.",
+   "use": [
+    "Add to milk or smoothies",
+    "Sprinkle over yoghurt, oatmeal or fruit",
+    "Mix with honey",
+    "Take a small spoonful directly"
+   ],
+   "care": [
+    "Bee pollen is a food product, not a medicine.",
+    "Allergic reactions can sometimes be serious. If you have a pollen or bee-product allergy, avoid it or ask a doctor first.",
+    "Pregnant or breastfeeding women and children: ask a doctor first.",
+    "Start with a small amount and watch how your body reacts. Avoid very high heat."
+   ]
+  },
+  {
+   "id": "beeswax-candle",
+   "active": 1,
+   "n": "Beeswax Candle",
+   "c": "bee",
+   "img": "images/candle.webp",
+   "style": "round",
+   "wide": "",
+   "v": [
+    {
+     "s": "1 jar"
+    }
+   ],
+   "t": "A warm glow, gifted by the bees",
+   "d": "A candle in a glass jar, made with the natural wax of honeybees. It has a warm golden colour, a soft, steady glow and a mild honey-like aroma.",
+   "use": [
+    "Puja, festivals and celebrations",
+    "Home décor and dinner tables",
+    "Quiet, relaxed evenings",
+    "Gifts for family and friends"
+   ],
+   "care": [
+    "Trim the wick to about 5 mm before each use. On the first use, let the top layer of wax melt evenly.",
+    "Take off the lid and place the jar on a flat, heat-resistant surface.",
+    "Never leave a burning candle unattended.",
+    "Keep away from children, pets, curtains and anything that can catch fire.",
+    "The glass gets hot. Let it cool fully before touching or closing the jar."
+   ]
+  },
+  {
+   "id": "amla-murabba",
+   "active": 1,
+   "n": "Amla Murabba",
+   "c": "amla",
+   "img": "images/murabba.webp",
+   "style": "jar",
+   "wide": "images/murabba-table.webp",
+   "v": [
+    {
+     "s": "400 g"
+    },
+    {
+     "s": "800 g"
+    }
+   ],
+   "t": "Amla preserved in desi khand",
+   "d": "Whole amla, the Indian gooseberry, preserved with desi khand in the traditional way. Sweet, tangy and part of Indian food tradition for generations. Made by our specialised manufacturing partner and marketed by Zenvera Green.",
+   "use": [
+    "For families who enjoy traditional Indian foods",
+    "For adults who enjoy fruit preserves",
+    "For children who like sweet-tangy flavours"
+   ],
+   "care": [
+    "Contains added sugar. People with diabetes, blood-sugar concerns or a sugar-restricted diet should consider the sugar content and portion size.",
+    "If you have a specific health condition or dietary concern, consult a healthcare professional."
+   ]
+  },
+  {
+   "id": "amla-candy-sweet",
+   "active": 1,
+   "n": "Amla Candy (Sweet)",
+   "c": "amla",
+   "img": "images/candy-sweet.webp",
+   "style": "jar",
+   "wide": "images/candy-table.webp",
+   "v": [
+    {
+     "s": "250 g"
+    },
+    {
+     "s": "500 g"
+    }
+   ],
+   "t": "The sweet side of amla",
+   "d": "A tangy-sweet candy made from Indian amla and desi khand. An easy option for those who find fresh amla too tart. Made by our specialised manufacturing partner and marketed by Zenvera Green.",
+   "use": [
+    "A handy snack at home",
+    "For the office",
+    "For travel"
+   ],
+   "care": [
+    "Contains added sugar. People with diabetes, blood-sugar concerns or a sugar-restricted diet should consider the sugar content and portion size.",
+    "If you have a specific health condition or dietary concern, consult a healthcare professional."
+   ]
+  },
+  {
+   "id": "amla-candy-chatpati",
+   "active": 1,
+   "n": "Amla Candy (Chatpati)",
+   "c": "amla",
+   "img": "images/candy-chatpati.webp",
+   "style": "jar",
+   "wide": "images/candy-table.webp",
+   "v": [
+    {
+     "s": "250 g"
+    },
+    {
+     "s": "500 g"
+    }
+   ],
+   "t": "A chatpata twist in every bite",
+   "d": "The sour and salty one, made from Indian amla and desi khand. Made by our specialised manufacturing partner and marketed by Zenvera Green.",
+   "use": [
+    "A handy snack at home",
+    "For the office",
+    "For travel"
+   ],
+   "care": [
+    "Contains added sugar. People with diabetes, blood-sugar concerns or a sugar-restricted diet should consider the sugar content and portion size.",
+    "If you have a specific health condition or dietary concern, consult a healthcare professional."
+   ]
+  },
+  {
+   "id": "gift-hamper-2-jars",
+   "active": 1,
+   "n": "Gift Hamper, 2 Jars",
+   "c": "hamper",
+   "img": "images/hamper-2.webp",
+   "style": "photo",
+   "wide": "images/hamper-2-pair.webp",
+   "v": [
+    {
+     "s": "Small jars"
+    },
+    {
+     "s": "Large jars"
+    }
+   ],
+   "t": "Honey and amla murabba in a jute gift bag",
+   "d": "Two favourites in a sturdy jute bag with a clear front: Mustard Honey and Amla Murabba. A \"With Best Wishes From\" tag with space for your name hangs on the bag.",
+   "use": [
+    "Christmas, New Year, Diwali and other festivals",
+    "Weddings, housewarmings and family visits",
+    "Gifts for employees, clients and guests"
+   ],
+   "care": [
+    "Honey is not for infants under 1 year of age.",
+    "Bee pollen is not suitable for anyone with a pollen or bee-product allergy. Pregnant or breastfeeding women should ask a doctor first.",
+    "Murabba and candy contain added sugar.",
+    "The jars and the bag may look slightly different from the photos."
+   ]
+  },
+  {
+   "id": "gift-hamper-4-jars",
+   "active": 1,
+   "n": "Gift Hamper, 4 Jars",
+   "c": "hamper",
+   "img": "images/hamper-4.webp",
+   "style": "photo",
+   "wide": "images/hamper-4-large.webp",
+   "v": [
+    {
+     "s": "Small jars"
+    },
+    {
+     "s": "Large jars"
+    }
+   ],
+   "t": "Four Kisan Kafe products in one jute gift bag",
+   "d": "Mustard Honey, Bee Pollen, Amla Candy and Amla Murabba together in a jute bag with a clear front. A \"With Best Wishes From\" tag with space for your name hangs on the bag.",
+   "use": [
+    "Christmas, New Year, Diwali and other festivals",
+    "Weddings, housewarmings and family visits",
+    "Gifts for employees, clients and guests"
+   ],
+   "care": [
+    "Honey is not for infants under 1 year of age.",
+    "Bee pollen is not suitable for anyone with a pollen or bee-product allergy. Pregnant or breastfeeding women should ask a doctor first.",
+    "Murabba and candy contain added sugar.",
+    "The jars and the bag may look slightly different from the photos."
+   ]
+  }
+ ],
+ "settings": {
+  "phone1": "+91 74041 55900",
+  "phone2": "",
+  "wa": "917404155900",
+  "email": "zenveragreen@gmail.com",
+  "reg": "460, Ground Floor, Gali Number 7, Devru Road, Sonipat - 131001, Haryana, India",
+  "branch": "Karnal, Haryana, India",
+  "gst": "06AAEFZ4658D1Z1",
+  "fssai": "",
+  "ig": "https://www.instagram.com/zenveragreen/",
+  "gsc": "",
+  "announce": ""
+ },
+ "content": {
+  "seo.index.title": "Kisan Kafe | Pure Honey,  & Bee Products"
+ }
+}

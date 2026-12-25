@@ -12,7 +12,16 @@ Everything you enter (products, orders, photos, settings) is in the `data` folde
 
 ## Information-only website on GitHub Pages
 
-`node build-github.js` makes a website without cart, prices, checkout or admin panel in the `github-site` folder, using the texts, photos and products of the store on this computer. It is published from the `gh-pages` branch at https://zenveragreen.github.io/kisan-kafe-zenvera/. After changing something in the admin panel, open **Publish website** there and press the button (or run `node publish.js`). It builds the pages, sends them to the `gh-pages` branch with the GitHub sign-in Git has on this computer, and waits until they are live. The button is only there on the computer that runs the store.
+https://zenveragreen.github.io/kisan-kafe-zenvera/ is a website without cart, prices or checkout. GitHub builds it from `content/site.json` and `content/uploads` after every change to `main` (`.github/workflows/site.yml` runs `build-github.js`). There are two panels to change it:
+
+- **Live panel**, on any phone or computer: https://zenveragreen.github.io/kisan-kafe-zenvera/admin . It asks for a website key once on each device. The key is a fine-grained GitHub token of the owner, limited to this repository, with Contents "Read and write". Every save is a commit. The key is kept in that browser and sent only to GitHub.
+- **Panel on this computer**: save, then open **Publish website** and press the button (or run `node publish.js`). It uses the GitHub sign-in Git has here.
+
+Changes made in the live panel come to this computer by themselves, and publishing keeps changes from both sides. If both changed the same product or text, the one on this computer wins. Prices, stock, coupons, orders, customers and passwords never leave this computer.
+
+Lost a device or a key: delete the key at https://github.com/settings/personal-access-tokens and make a new one.
+
+Before working on the code, run `git pull --rebase`, because the panels add commits to `main`.
 
 ## Putting it online
 

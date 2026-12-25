@@ -4,7 +4,8 @@
 const fs=require('fs'),path=require('path'),os=require('os'),{DatabaseSync}=require('node:sqlite');
 const URL_=process.env.SITE_URL||'https://zenveragreen.github.io/kisan-kafe-zenvera',NAME='Kisan Kafe Zenvera',OUT=process.env.SITE_OUT||path.join(__dirname,'github-site'),PUB=path.join(__dirname,'public');
 const SRC=process.env.DATA_DIR||path.join(__dirname,'data'),TMP=fs.mkdtempSync(path.join(os.tmpdir(),'kk-'));
-if(fs.existsSync(path.join(SRC,'store.db'))){const d=new DatabaseSync(path.join(SRC,'store.db'),{readOnly:true});d.prepare('VACUUM INTO ?').run(path.join(TMP,'store.db'));d.close()}
+const DATA=process.env.SITE_DATA; // the content folder of the repository, used by GitHub itself
+if(!DATA&&fs.existsSync(path.join(SRC,'store.db'))){const d=new DatabaseSync(path.join(SRC,'store.db'),{readOnly:true});d.prepare('VACUUM INTO ?').run(path.join(TMP,'store.db'));d.close()}
 process.env.DATA_DIR=TMP;process.env.SITE_URL=URL_;
 // Christmas and New Year decoration. The visitor's browser shows it by India date and it is gone after 5 January 2027.
 const FEST={x:['2026-12-20','2026-12-26','Merry Christmas and a Happy New Year from all of us at '+NAME],n:['2026-12-27','2027-01-05','Happy New Year 2027 from all of us at '+NAME]};
@@ -36,6 +37,8 @@ const festCss=`
 @keyframes blink{0%,58%{opacity:1}66%,92%{opacity:.08}100%{opacity:1}}@keyframes fall{to{transform:translateY(360px)}}@keyframes glow{50%{opacity:.25}}@keyframes star{50%{filter:drop-shadow(0 0 22px #ffd54a)}}@keyframes burst{0%{transform:scale(.1);opacity:0}25%{opacity:1}70%,100%{transform:scale(1.5);opacity:0}}
 `;
 const {db,kv,products,saveProduct,settings}=require('./db'),SEO=require('./seo');
+if(DATA){const D=require('./site-data');D.importData(D.parse(fs.readFileSync(path.join(DATA,'site.json'),'utf8')))}
+const UP=path.join(DATA||SRC,'uploads');
 for(const t of ['orders','messages','sessions'])db.exec('DELETE FROM '+t);
 products(true).forEach(p=>saveProduct({...p,v:p.v.map(v=>({s:v.s}))})); // no prices or stock
 // Wording that only makes sense in a shop. Anything changed in the admin panel wins.
@@ -69,7 +72,7 @@ for(const n of W.STATIC){if(['checkout','track','refund','shipping'].includes(n)
 for(const p of products()){put(p.id,W.render('product',p));pages.push(p.id)}
 put('404',W.render('notfound').replace('<head>',`<head><base href="${new URL(URL_).pathname.replace(/\/?$/,'/')}">`));
 fs.cpSync(path.join(PUB,'images'),path.join(OUT,'images'),{recursive:true});
-if(fs.existsSync(path.join(SRC,'uploads'))&&fs.readdirSync(path.join(SRC,'uploads')).length){const all=fs.readdirSync(OUT).filter(f=>f.endsWith('.html')).map(f=>fs.readFileSync(path.join(OUT,f),'utf8')).join('');fs.mkdirSync(path.join(OUT,'uploads'));for(const f of fs.readdirSync(path.join(SRC,'uploads')))if(all.includes('uploads/'+f))fs.copyFileSync(path.join(SRC,'uploads',f),path.join(OUT,'uploads',f))}
+if(fs.existsSync(UP)&&fs.readdirSync(UP).length){const all=fs.readdirSync(OUT).filter(f=>f.endsWith('.html')).map(f=>fs.readFileSync(path.join(OUT,f),'utf8')).join('');fs.mkdirSync(path.join(OUT,'uploads'));for(const f of fs.readdirSync(UP))if(all.includes('uploads/'+f))fs.copyFileSync(path.join(UP,f),path.join(OUT,'uploads',f))}
 fs.writeFileSync(path.join(OUT,'style.css'),fs.readFileSync(path.join(PUB,'style.css'),'utf8')+`
 .packs{margin:0 0 14px!important}.ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.ask .btn{flex:1 1 auto;padding-inline:10px;white-space:nowrap;text-align:center}.pd .split .ask{max-width:300px;margin-top:18px}
 .call{margin-left:auto;white-space:nowrap}@media(min-width:1180px){.call{order:2;margin-left:0}}@media(max-width:1179px){.call{margin:0}}@media(max-width:560px){.call{display:none}}
@@ -85,6 +88,13 @@ const msg=Object.keys(L).filter(k=>d.get(k)).map(k=>L[k]+': '+d.get(k)).join('\\
 }
 `);
 fs.writeFileSync(path.join(OUT,'.nojekyll'),'');
+// The live admin panel: the same pages as on this computer, with GitHub in place of the server
+const REPO=process.env.GITHUB_REPOSITORY||'zenveragreen/kisan-kafe-zenvera',API=process.env.PANEL_API||'https://api.github.com',RAW=process.env.PANEL_RAW||'https://raw.githubusercontent.com';
+for(const f of ['admin.css','admin.js','admin-live.js','rules.js'])fs.copyFileSync(path.join(PUB,f),path.join(OUT,f));
+const skip=/^policy\.|^seo\.(checkout|track|shipping|refund)\./;
+fs.writeFileSync(path.join(OUT,'admin-data.json'),JSON.stringify({cats:W.CAT,reserved:[...W.RESERVED,'admin'],settings:Object.fromEntries(require('./public/rules').SHARED.map(k=>[k,s[k]])),registry:W.registry().filter(r=>!skip.test(r.k)).map(r=>({k:r.k,type:r.type,l:r.l,d:text[r.k]??r.d}))}));
+fs.writeFileSync(path.join(OUT,'version.json'),JSON.stringify({at:+process.env.BUILT_AT||0}));
+fs.writeFileSync(path.join(OUT,'admin.html'),swap(fs.readFileSync(path.join(PUB,'admin.html'),'utf8').replace(/(href|src)="\//g,'$1="'),'<script src="admin.js"></script>',`<script src="rules.js"></script><script src="admin-live.js"></script><script src="admin.js"></script>`,1).replace('<meta name="robots"',`<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';connect-src 'self' ${API};img-src 'self' blob: ${RAW};style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="kk-live" content='${JSON.stringify({repo:REPO,api:API,raw:RAW})}'><meta name="robots"`));
 fs.writeFileSync(path.join(OUT,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${W.SITE}sitemap.xml\n`);
 fs.writeFileSync(path.join(OUT,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(n=>`<url><loc>${W.SITE}${n==='index'?'':n+'.html'}</loc></url>`).join('')}</urlset>`);
 db.close();fs.rmSync(TMP,{recursive:true,force:true});

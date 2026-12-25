@@ -1,6 +1,7 @@
 // Kisan Kafe store. Start with: node server.js
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const {q,kv,tx,DEF,DIR,settings,products,saveProduct}=require('./db'),O=require('./orders'),W=require('./views');
+const P=globalThis.KK?null:module.require('./publish'); // only on this computer, not on Cloudflare
 const PORT=+process.env.PORT||4180,HOST=process.env.HOST||'127.0.0.1',PUB=path.join(__dirname,'public'),UP=path.join(DIR,'uploads'),{Bad}=O;
 if(process.argv.includes('--reset-password')){kv.del('pass');q('DELETE FROM sessions').run();console.log('Password removed. Start the store and open /admin on this computer to set a new one.');process.exit()}
 const MIME={'.css':'text/css','.js':'text/javascript','.html':'text/html; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
@@ -46,8 +47,10 @@ const PUBLIC={
 
 const dayStart=()=>{const d=new Date(Date.now()+198e5);d.setUTCHours(0,0,0,0);return d-198e5};
 const ADMIN={
- 'GET /state':()=>{const s=settings(),d=dayStart(),one=(sql,...a)=>q(sql).get(...a);const live="status NOT IN('cancelled','unpaid')";
-   return {products:products(true),coupons:q('SELECT * FROM coupons ORDER BY code').all().map(c=>({...JSON.parse(c.data),code:c.code,used:c.used})),settings:{...s,rzpSecret:'',hasSecret:!!s.rzpSecret},cats:W.CAT,onlineReady:O.onlineReady(s),
+ 'GET /publish':(b,u,r)=>{if(!P||!isLocal(r))throw new Bad('Publishing works only on the computer that runs the store.');return P.status()},
+ 'POST /publish':(b,u,r)=>{if(!P||!isLocal(r))throw new Bad('Publishing works only on the computer that runs the store.');return P.start()},
+ 'GET /state':(b,u,r)=>{const s=settings(),d=dayStart(),one=(sql,...a)=>q(sql).get(...a);const live="status NOT IN('cancelled','unpaid')";
+   return {publish:P&&isLocal(r)?P.status():null,products:products(true),coupons:q('SELECT * FROM coupons ORDER BY code').all().map(c=>({...JSON.parse(c.data),code:c.code,used:c.used})),settings:{...s,rzpSecret:'',hasSecret:!!s.rzpSecret},cats:W.CAT,onlineReady:O.onlineReady(s),
     policy:{shipping:!!(kv.get('content',{})['policy.shipping']||'').trim(),refund:!!(kv.get('content',{})['policy.refund']||'').trim()},
     stats:{today:one(`SELECT COUNT(*) n,COALESCE(SUM(total),0) t FROM orders WHERE ${live} AND created>=?`,d),month:one(`SELECT COUNT(*) n,COALESCE(SUM(total),0) t FROM orders WHERE ${live} AND created>=?`,d-29*864e5),fresh:one("SELECT COUNT(*) n FROM orders WHERE status='new'").n,ship:one("SELECT COUNT(*) n FROM orders WHERE status IN('confirmed','packed')").n,msgs:one('SELECT COUNT(*) n FROM messages WHERE done=0').n}}},
  'GET /pulse':()=>({fresh:q("SELECT COUNT(*) n FROM orders WHERE status='new'").get().n,msgs:q('SELECT COUNT(*) n FROM messages WHERE done=0').get().n,last:q("SELECT COALESCE(MAX(no),0) n FROM orders WHERE status<>'unpaid'").get().n}),

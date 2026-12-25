@@ -2,7 +2,7 @@
 // GitHub Pages cannot run the shop or the admin panel and does not allow online shops, so cart, prices, checkout and orders are left out.
 // Texts, photos and products come from a copy of this computer's store. Your store itself is only read.
 const fs=require('fs'),path=require('path'),os=require('os'),{DatabaseSync}=require('node:sqlite');
-const URL_=process.env.SITE_URL||'https://zenveragreen-bot.github.io/kisan-kafe-zenvera',NAME='Kisan Kafe Zenvera',OUT=path.join(__dirname,'github-site'),PUB=path.join(__dirname,'public');
+const URL_=process.env.SITE_URL||'https://zenveragreen-bot.github.io/kisan-kafe-zenvera',NAME='Kisan Kafe Zenvera',OUT=process.env.SITE_OUT||path.join(__dirname,'github-site'),PUB=path.join(__dirname,'public');
 const SRC=process.env.DATA_DIR||path.join(__dirname,'data'),TMP=fs.mkdtempSync(path.join(os.tmpdir(),'kk-'));
 if(fs.existsSync(path.join(SRC,'store.db'))){const d=new DatabaseSync(path.join(SRC,'store.db'),{readOnly:true});d.prepare('VACUUM INTO ?').run(path.join(TMP,'store.db'));d.close()}
 process.env.DATA_DIR=TMP;process.env.SITE_URL=URL_;
@@ -53,6 +53,7 @@ function info(h){
   h=swap(h,/<button class="btn basket"[\s\S]*?<\/button>/,`<a class="btn call" href="${wa('Hello Kisan Kafe, I have a question about your products.')}" target="_blank" rel="noopener">WhatsApp</a>`,1);
   h=swap(h,/<dialog id="cart"[\s\S]*<script src="shop\.js"><\/script>/,'<script src="site.js"></script>',1);
   h=swap(h,'<a href="track.html">Track your order</a>','',1);
+  h=h.replace(/<a href="(?:refund|shipping)\.html">[^<]*<\/a>/g,''); // delivery and refund policies belong to the shop
   h=h.replace(/<p class="price"[\s\S]*?<\/p><fieldset class="sizes">[\s\S]*?<\/legend>([\s\S]*?)<\/fieldset>\s*<div class="buy" data-id="([^"]*)" data-n="([^"]*)">[\s\S]*?<\/div>/g,(_,z,id,n)=>`<p class="packs"><b>Pack sizes:</b> ${[...z.matchAll(/<span>([^<]*)<\/span>/g)].map(m=>m[1]).join(', ')}</p><div class="ask"><a class="btn line" href="${id}.html">Details</a><a class="btn" href="${wa(`Hello Kisan Kafe, please tell me more about ${n.replace(/&amp;/g,'&')}.`)}" target="_blank" rel="noopener">Ask on WhatsApp</a></div>`);
   h=h.replace(/(<h1>[\s\S]*?<div class="ask">)<a class="btn line" href="[^"]*">Details<\/a>/,(m,a)=>/class="split top0 card"/.test(h)?a:m);
   h=h.replace(/>Shop now</g,'>See our products<').replace(/>Go to the shop</g,'>See our products<').replace(/(<nav[\s\S]*?products\.html"[^>]*>)Shop</,'$1Products<').replace('<h2>Shop</h2>','<h2>Products</h2>').replace(/>Buy honey online</g,'>Honey guide<').replace(/(<p class="crumb"><a href="products\.html">)Shop</,'$1Products<').replace(/"name":"Shop"/g,'"name":"Products"').replace('<option>Help with an order</option>','').replace(/Bulk honey order/g,'Bulk honey').replace(/Bulk%20honey%20order/g,'Bulk%20honey').replace(/>Bulk orders</g,'>Bulk supply<').replace('<h2>Payment</h2>','').replace('<h2>Orders</h2>','<h2>Orders and payments</h2>').replace('<h2>Prices and payment</h2>','<h2>Availability</h2>').replace('<h2>Your cart</h2>','<h2>Cookies and hosting</h2>').replace(/or the product may no longer be on sale/,'or the product may no longer be listed');
@@ -90,5 +91,5 @@ db.close();fs.rmSync(TMP,{recursive:true,force:true});
 // Checks: every local link and photo exists, and nothing from the shop is left
 const bad=[];for(const f of fs.readdirSync(OUT).filter(f=>f.endsWith('.html'))){const h=fs.readFileSync(path.join(OUT,f),'utf8');
   for(const m of h.matchAll(/(?:href|src)="([^"#?:]+)(?:[?#][^"]*)?"/g))if(!m[1].startsWith('/')&&!fs.existsSync(path.join(OUT,m[1])))bad.push(f+': missing '+m[1]);
-  const t=h.replace(/<style[\s\S]*?<\/style>/g,'');for(const w of ['cart','checkout','Buy ','Shop','₹','Price coming','Razorpay','place an order','Track your','undefined','Order from','Order now'])if(t.includes(w))bad.push(f+': "'+w+'" '+t.slice(Math.max(0,t.indexOf(w)-50),t.indexOf(w)+40).replace(/\s+/g,' '))}
-if(bad.length){console.error(bad.join('\n'));process.exitCode=1}else console.log(`${pages.length} pages ready in github-site for ${W.SITE}`);
+  const t=h.replace(/<style[\s\S]*?<\/style>/g,'');for(const w of process.env.PUBLISHING?['id="cart"','checkout.html','data-now','class="buy"','undefined']:['cart','checkout','Buy ','Shop','₹','Price coming','Razorpay','place an order','Track your','undefined','Order from','Order now'])if(t.includes(w))bad.push(f+': "'+w+'" '+t.slice(Math.max(0,t.indexOf(w)-50),t.indexOf(w)+40).replace(/\s+/g,' '))}
+if(bad.length){const m=/^(.+)\.html: missing (.+)$/.exec(bad[0]);console.error((process.env.PUBLISHING&&m?`PROBLEM A photo or link is missing on the page "${m[1]}" (${m[2]}). Fix it, save, and publish again.\n`:'')+bad.join('\n'));process.exitCode=1}else console.log(`${pages.length} pages ready in github-site for ${W.SITE}`);

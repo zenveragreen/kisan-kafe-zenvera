@@ -22,3 +22,4 @@ details{border:1px solid var(--line);border-radius:10px;margin-bottom:12px}summa
 @media(max-width:860px){.shell{display:block}.side{position:static;height:auto;flex-flow:row wrap;padding:8px;gap:4px}.side .logo{display:none}.side button,.side a{width:auto;flex:none;white-space:nowrap;padding:8px 12px}.side .end{margin:0}.nums,.cols,.g2{grid-template-columns:1fr 1fr}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}.vrow{grid-template-columns:1fr 1fr 1fr}.vrow>:first-child{grid-column:1/3}.vrow>button{grid-column:3;grid-row:1}.bar input,.bar h1{width:100%}}
 @media print{.side,.noprint,#toast{display:none!important}.shell{display:block}main{padding:0}}
+.row+[role=status]{margin-top:16px;font-weight:500}

@@ -1,11 +1,13 @@
 // End-to-end check against a temporary store and a fake Razorpay. Never touches the real data folder.
-const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto'),{spawn}=require('child_process'),assert=require('assert');
+const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto'),{spawn,execFileSync}=require('child_process'),assert=require('assert');
 const D=fs.mkdtempSync(path.join(os.tmpdir(),'kk-')),P=4291,R=4292,CF=process.env.CF_PORT,U=`http://${CF?"127.0.0.1":"localhost"}:${CF||P}`,SEC='test_secret';let paidList=[],rn=0,down=false;
-const rz=http.createServer((q,s)=>{let b='';q.on('data',c=>b+=c).on('end',()=>{if(down){s.writeHead(500);return s.end('{}')}s.setHeader('Content-Type','application/json');s.end(JSON.stringify(q.method==='POST'?{id:'order_'+ ++rn,amount:JSON.parse(b).amount}:{items:paidList}))})}).listen(R);
+const GH=path.join(D,'gh.git'),ghub=(...a)=>execFileSync('git',['--git-dir',GH,'-c','user.name=t','-c','user.email=t@example.com',...a],{maxBuffer:1e7,stdio:['ignore','pipe','ignore']});
+if(!CF){execFileSync('git',['init','-q','--bare',GH]);ghub('update-ref','refs/heads/gh-pages',String(ghub('commit-tree','4b825dc642cb6eb9a060e54bf8d69288fbee4904','-m','start')).trim())}
+const rz=http.createServer((q,s)=>{const pg=/^\/site\/([^?]*)/.exec(q.url);if(pg){try{return s.end(ghub('show','gh-pages:'+(pg[1]||'index.html')))}catch{s.writeHead(404);return s.end()}}let b='';q.on('data',c=>b+=c).on('end',()=>{if(down){s.writeHead(500);return s.end('{}')}s.setHeader('Content-Type','application/json');s.end(JSON.stringify(q.method==='POST'?{id:'order_'+ ++rn,amount:JSON.parse(b).amount}:{items:paidList}))})}).listen(R);
 let ck='';const call=async(m,u,b,h={})=>{const r=await fetch(U+u,{method:m,headers:{...(b!==undefined?{'Content-Type':'application/json','x-kk':'1'}:{}),cookie:ck,...h},body:b===undefined?undefined:Buffer.isBuffer(b)?b:JSON.stringify(b)});const t=await r.text();let j;try{j=JSON.parse(t)}catch{}return {s:r.status,j,t,h:r.headers}};
 const post=(u,b,h)=>call('POST',u,b,h),adm=async(u,b)=>{const r=b===undefined?await call('GET','/api/admin'+u):await post('/api/admin'+u,b);assert.equal(r.s,200,u+' '+r.t);return r.j};
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++};
-(async()=>{const p=CF?{kill(){}}:spawn(process.execPath,['server.js'],{cwd:__dirname,env:{...process.env,DATA_DIR:D,PORT:P,SITE_URL:'https://zenveragreen.in',RZP_BASE:`http://localhost:${R}`},stdio:['ignore','pipe','inherit']});
+(async()=>{const p=CF?{kill(){}}:spawn(process.execPath,['server.js'],{cwd:__dirname,env:{...process.env,DATA_DIR:D,PORT:P,SITE_URL:'https://zenveragreen.in',RZP_BASE:`http://localhost:${R}`,PUBLISH_REMOTE:GH,PUBLISH_URL:`http://localhost:${R}/site`,PUBLISH_EVERY:200},stdio:['ignore','pipe','inherit']});
  try{if(!CF)await new Promise(r=>p.stdout.once('data',r));
  // access
  ok((await call('GET','/api/admin/state')).s===401,'state needs login');ok((await post('/api/admin/settings',{cod:false})).s===401,'write needs login');ok((await call('GET','/api/admin/orders.csv')).s===401,'csv needs login');
@@ -67,5 +69,14 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++};
  for(const u of['/data/store.db','/..%2fserver.js','/server.js','/images/..%2f..%2fserver.js','/uploads/..%5cstore.db'])ok((await call('GET',u)).s===404,'private file '+u);
  ok((await post('/api/message',{name:'A',phone:'9876543210',city:'K',text:'hi'})).s===200&&(await adm('/messages')).length===1,'message');
  await post('/api/order',{...who,name:'=1+1',items:it(1,'1 kg'),method:'cod',total:630});ok((await call('GET','/api/admin/orders.csv')).t.includes(`"'=1+1"`),'csv is safe');
+ if(!CF){ // publishing
+  const pub=async()=>{let s=await adm('/publish',{});ok(s.state==='busy','publishing starts');while(s.state==='busy'){await new Promise(r=>setTimeout(r,200));s=await adm('/publish')}return s},page=f=>String(ghub('show','gh-pages:'+f));
+  ok((await call('GET','/api/admin/publish',undefined,{cookie:''})).s===401,'publish needs login');ok((await call('GET','/api/admin/publish',undefined,{'x-forwarded-for':'1.2.3.4'})).s===400,'publish only on this computer');
+  const mh=(await adm('/state')).products.find(p=>p.id==='mustard-honey');await adm('/product',{...mh,active:true,d:'Shop text with ₹ and Buy now: publish-check-1'});
+  let s=await pub();ok(s.state==='done'&&s.text==='Your changes are live.'&&!s.changed,'published: '+s.text);ok(page('mustard-honey.html').includes('publish-check-1'),'new text is on the site');
+  const names=String(ghub('ls-tree','-r','--name-only','gh-pages'));ok(!/store\.db|admin|server|checkout/.test(names)&&!/data-now|Razorpay|98765/.test(page('mustard-honey.html')+page('index.html')),'no prices, orders or admin on the site');
+  s=await pub();ok(/already/.test(s.text),'nothing new to publish');const cnt=String(ghub('rev-list','--count','gh-pages')).trim();ok(cnt==='2','one commit for each change');
+  await adm('/product',{...mh,active:false});ok((await adm('/state')).publish.changed,'unpublished change is shown');s=await pub();ok(s.state==='done'&&!String(ghub('ls-tree','--name-only','gh-pages')).includes('mustard-honey.html'),'hidden product leaves the site');
+  fs.renameSync(GH,GH+'x');await adm('/product',{...mh,active:true});s=await pub();ok(s.state==='failed'&&s.changed,'failure is reported and stays unpublished');fs.renameSync(GH+'x',GH)}
  let last;for(let i=0;i<10;i++)last=(await post('/api/admin/login',{password:'wrong'})).s;ok(last===429,'login limit');await adm('/logout',{});ok((await call('GET','/api/admin/state')).s===401,'logout');
  console.log(n+' checks passed')}finally{p.kill();rz.close();await new Promise(r=>setTimeout(r,400));fs.rmSync(D,{recursive:true,force:true})}})().catch(e=>{console.error('FAILED',e.message);process.exitCode=1});
